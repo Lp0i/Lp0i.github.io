@@ -1,0 +1,771 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="Lpoi">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="编写各个Actor的逻辑时，我们通常会在BeginPlay中添加初始化逻辑，在Tick中添加更新逻辑。那么引擎是如何启动游戏循环并最终执行到我们编写的这些逻辑代码的呢？了解引擎的启动流程可以帮助我们进一步理解Gameplay框架设计，更好的编写游戏逻辑。下面就来探索一下UE的启动流程。 Launch我们可以在源码的\Engine\Source\Runtime\Launch目录下看到各平台的启动入口">
+<meta property="og:type" content="article">
+<meta property="og:title" content="UE启动流程梳理">
+<meta property="og:url" content="https://lp0i.github.io/2025/06/15/Unreal/%E5%BA%95%E5%B1%82/Launch/index.html">
+<meta property="og:site_name" content="Lpoi Blog">
+<meta property="og:description" content="编写各个Actor的逻辑时，我们通常会在BeginPlay中添加初始化逻辑，在Tick中添加更新逻辑。那么引擎是如何启动游戏循环并最终执行到我们编写的这些逻辑代码的呢？了解引擎的启动流程可以帮助我们进一步理解Gameplay框架设计，更好的编写游戏逻辑。下面就来探索一下UE的启动流程。 Launch我们可以在源码的\Engine\Source\Runtime\Launch目录下看到各平台的启动入口">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://lp0i.github.io/img/Blog/UE/launch-dir.png">
+<meta property="og:image" content="https://lp0i.github.io/img/Blog/UE/default-map-url.png">
+<meta property="article:published_time" content="2025-06-15T06:56:18.000Z">
+<meta property="article:modified_time" content="2026-12-08T17:06:49.469Z">
+<meta property="article:author" content="Lpoi">
+<meta property="article:tag" content="UE5">
+<meta property="article:tag" content="GameplayFramework">
+<meta property="article:tag" content="启动流程">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lp0i.github.io/img/Blog/UE/launch-dir.png">
+  
+  
+    <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  
+  <title>UE启动流程梳理 - Lpoi Blog</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"lp0i.github.io","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 45vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>随笔</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle">UE启动流程梳理</span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2025-06-15 14:56" pubdate>
+          2025年6月15日 下午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          2.9k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          33 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">UE启动流程梳理</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>编写各个Actor的逻辑时，我们通常会在BeginPlay中添加初始化逻辑，在Tick中添加更新逻辑。那么引擎是如何启动游戏循环并最终执行到我们编写的这些逻辑代码的呢？了解引擎的启动流程可以帮助我们进一步理解Gameplay框架设计，更好的编写游戏逻辑。下面就来探索一下UE的启动流程。</p>
+<h2 id="Launch"><a href="#Launch" class="headerlink" title="Launch"></a>Launch</h2><p>我们可以在源码的<code>\Engine\Source\Runtime\Launch</code>目录下看到各平台的启动入口，例如Windows平台下的LaunchWindows.cpp文件中就包含了win平台的Main函数<code>WinMain</code>。最后都会执行到<code>GuardedMain</code>函数。<br><img src="/img/Blog/UE/launch-dir.png" srcset="/img/loading.gif" lazyload alt="Launch模块目录结构" title="Launch目录"></p>
+<p><code>GuardedMain</code>先处理启动参数中的某些选项，以及其他准备工作、触发一个委托，然后就是我们更关心的Engine相关代码，先执行<code>EnginePreInit</code>，接着<code>EngineInit</code>是引擎循环的初始化入口，接着进入一个while循环，这个就是游戏循环，每次循环都会调用<code>EngineTick</code>。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-comment">/*************** GuardedMain部分代码 ***************/</span><br><span class="hljs-function">int32 <span class="hljs-title">GuardedMain</span><span class="hljs-params">( <span class="hljs-type">const</span> TCHAR* CmdLine )</span></span><br><span class="hljs-function"></span>&#123;<br>    <span class="hljs-comment">//...</span><br>    int32 ErrorLevel = <span class="hljs-built_in">EnginePreInit</span>( CmdLine );<br>	<span class="hljs-comment">//...</span><br>		&#123;<br>			ErrorLevel = <span class="hljs-built_in">EngineInit</span>();<br>		&#125;<br><br>    <span class="hljs-comment">//...</span><br>	<span class="hljs-keyword">if</span> (!GUELibraryOverrideSettings.bIsEmbedded)<br>	&#123;<br>		<span class="hljs-keyword">while</span>( !<span class="hljs-built_in">IsEngineExitRequested</span>() )<br>		&#123;<br>			<span class="hljs-built_in">EngineTick</span>();<br>		&#125;<br>	&#125;<br><br>    <span class="hljs-keyword">return</span> ErrorLevel;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h2 id="PreInit"><a href="#PreInit" class="headerlink" title="PreInit"></a>PreInit</h2><p>引擎在初始化之前，将在PreInit中做大量准备工作，其中最重要的就是加载各种引擎模块，包括我们在.uproject&#x2F;.uplugin文件中配置的各种模块。当模块加载时，会进行以下工作：</p>
+<ol>
+<li>引擎注册模块中的每个UObject类，并为模块的每个类构造对应的CDO。</li>
+<li>调用模块的<code>StartupModule</code>函数，在此函数可以处理与模块生命周期相关的所有初始化逻辑。</li>
+</ol>
+<h2 id="Init"><a href="#Init" class="headerlink" title="Init"></a>Init</h2><p><code>FEngineLoop::Init()</code>负责初始化引擎，在此函数中，首先会根据配置文件中配置的GameEngine类来决定要初始化哪个类，并作为GEngine全局变量，我们在开发中常用到的<code>GEngine</code>全局变量由此而来。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-function">int32 <span class="hljs-title">FEngineLoop::Init</span><span class="hljs-params">()</span></span><br><span class="hljs-function"></span>&#123;<br>	<span class="hljs-comment">//...</span><br>	GConfig-&gt;<span class="hljs-built_in">GetString</span>(<span class="hljs-built_in">TEXT</span>(<span class="hljs-string">&quot;/Script/Engine.Engine&quot;</span>), <span class="hljs-built_in">TEXT</span>(<span class="hljs-string">&quot;GameEngine&quot;</span>), GameEngineClassName, GEngineIni);<br>	EngineClass = <span class="hljs-built_in">StaticLoadClass</span>( UGameEngine::<span class="hljs-built_in">StaticClass</span>(), <span class="hljs-literal">nullptr</span>, *GameEngineClassName);<br>	GEngine = <span class="hljs-built_in">NewObject</span>&lt;UEngine&gt;(<span class="hljs-built_in">GetTransientPackage</span>(), EngineClass);<br><br>    <span class="hljs-comment">//...</span><br>    GEngine-&gt;<span class="hljs-built_in">Init</span>(<span class="hljs-keyword">this</span>);<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>在<code>UGameEngine::Init</code>中，主要做了以下工作：</p>
+<ol>
+<li>调用基类UEngine的Init</li>
+<li>根据配置文件配置的GameInstance类创建一个GameInstance实例</li>
+<li>创建GameViewportClient实例</li>
+<li>初始化LocalPlayer</li>
+</ol>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-comment">/*************** UGameEngine::Init部分代码 ***************/</span><br><br>	<span class="hljs-comment">// Create game instance.  For GameEngine, this should be the only GameInstance that ever gets created.</span><br>	&#123;<br>		FSoftClassPath GameInstanceClassName = <span class="hljs-built_in">GetDefault</span>&lt;UGameMapsSettings&gt;()-&gt;GameInstanceClass;<br>		UClass* GameInstanceClass = (GameInstanceClassName.<span class="hljs-built_in">IsValid</span>() ? <span class="hljs-built_in">LoadObject</span>&lt;UClass&gt;(<span class="hljs-literal">NULL</span>, *GameInstanceClassName.<span class="hljs-built_in">ToString</span>()) : UGameInstance::<span class="hljs-built_in">StaticClass</span>());<br>		GameInstance = <span class="hljs-built_in">NewObject</span>&lt;UGameInstance&gt;(<span class="hljs-keyword">this</span>, GameInstanceClass);<br>		GameInstance-&gt;<span class="hljs-built_in">InitializeStandalone</span>();<br>	&#125;<br><br>	<span class="hljs-comment">// Initialize the viewport client.</span><br>	UGameViewportClient* ViewportClient = <span class="hljs-literal">NULL</span>;<br>	<span class="hljs-keyword">if</span>(GIsClient)	<span class="hljs-comment">//为客户端创建ViewportClient</span><br>	&#123;<br>		<span class="hljs-built_in">TRACE_CPUPROFILER_EVENT_SCOPE</span>(InitGameViewPortClient);<br>		ViewportClient = <span class="hljs-built_in">NewObject</span>&lt;UGameViewportClient&gt;(<span class="hljs-keyword">this</span>, GameViewportClientClass);<br>		ViewportClient-&gt;<span class="hljs-built_in">Init</span>(*GameInstance-&gt;<span class="hljs-built_in">GetWorldContext</span>(), GameInstance);<br>		GameViewport = ViewportClient;<br>		GameInstance-&gt;<span class="hljs-built_in">GetWorldContext</span>()-&gt;GameViewport = ViewportClient;<br>	&#125;<br><br>	<span class="hljs-comment">// Attach the viewport client to a new viewport.</span><br>	<span class="hljs-keyword">if</span>(ViewportClient)<br>	&#123;<br>		<span class="hljs-comment">// This must be created before any gameplay code adds widgets</span><br>		<span class="hljs-built_in">CreateGameViewport</span>( ViewportClient );<br>		<span class="hljs-keyword">if</span>( !bWindowAlreadyExists )<br>		&#123;<br>			<span class="hljs-built_in">SwitchGameWindowToUseGameViewport</span>();<br>		&#125;<br><br>		FString Error;<br>		<span class="hljs-keyword">if</span>(ViewportClient-&gt;<span class="hljs-built_in">SetupInitialLocalPlayer</span>(Error) == <span class="hljs-literal">NULL</span>)	<span class="hljs-comment">//客户端初始化LocalPlayer</span><br>		&#123;<br>			<span class="hljs-built_in">UE_LOG</span>(LogEngine, Fatal,<span class="hljs-built_in">TEXT</span>(<span class="hljs-string">&quot;%s&quot;</span>),*Error);<br>		&#125;<br>		<br>		UGameViewportClient::<span class="hljs-built_in">OnViewportCreated</span>().<span class="hljs-built_in">Broadcast</span>();	<br>	&#125;<br></code></pre></td></tr></table></figure>
+
+<p>可以看到，此处客户端和服务端的逻辑不一样，只有客户端创建ViewportClient并初始化LocalPlayer，客户端和服务端在后面的加载地图逻辑也会有所不同，此处先不深入。</p>
+<p>接着会触发一个引擎初始化结束的委托，然后加载被配置为延迟加载<code>PostEngineInit</code>的模块，最后启动引擎，初始化完成。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-function">int32 <span class="hljs-title">FEngineLoop::Init</span><span class="hljs-params">()</span></span><br><span class="hljs-function"></span>&#123;<br>    <span class="hljs-comment">//...</span><br>    FCoreDelegates::OnPostEngineInit.<span class="hljs-built_in">Broadcast</span>();<br>    <br>    <span class="hljs-comment">//...</span><br>    <span class="hljs-keyword">if</span> (!IProjectManager::<span class="hljs-built_in">Get</span>().<span class="hljs-built_in">LoadModulesForProject</span>(ELoadingPhase::PostEngineInit) || !IPluginManager::<span class="hljs-built_in">Get</span>().<span class="hljs-built_in">LoadModulesForEnabledPlugins</span>(ELoadingPhase::PostEngineInit))<br>	&#123;<br>		<span class="hljs-built_in">RequestEngineExit</span>(<span class="hljs-built_in">TEXT</span>(<span class="hljs-string">&quot;One or more modules failed PostEngineInit&quot;</span>));<br>		<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;<br>	&#125;<br><br>    <span class="hljs-comment">// Call module loading phases completion callbacks</span><br>    FCoreDelegates::OnAllModuleLoadingPhasesComplete.<span class="hljs-built_in">Broadcast</span>();<br><br>    <span class="hljs-comment">//...</span><br>    GEngine-&gt;<span class="hljs-built_in">Start</span>();<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<h2 id="加载地图"><a href="#加载地图" class="headerlink" title="加载地图"></a>加载地图</h2><h3 id="UEngine-Browse"><a href="#UEngine-Browse" class="headerlink" title="UEngine::Browse"></a>UEngine::Browse</h3><p>要真正开始游戏，引擎还需要加载地图并执行我们编写的游戏逻辑，在<code>GEngine-&gt;Start()</code>最终调用至<code>UEngine::Browse</code>。其中重要的部分是Browse函数最终调用至<code>LoadMap</code>这个加载地图的核心函数。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-comment">/*************** UEngine::Browse部分代码 ***************/</span><br><br>	<span class="hljs-keyword">if</span>( URL.<span class="hljs-built_in">IsLocalInternal</span>() )<br>	&#123;<br>		<span class="hljs-comment">// Local map file.</span><br>		<span class="hljs-keyword">return</span> <span class="hljs-built_in">LoadMap</span>( WorldContext, URL, <span class="hljs-literal">NULL</span>, Error ) ? EBrowseReturnVal::Success : EBrowseReturnVal::Failure;<br>	&#125;<br>	<span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span>( URL.<span class="hljs-built_in">IsInternal</span>() &amp;&amp; GIsClient )<br>	&#123;<br>		<span class="hljs-comment">//...</span><br><br>		WorldContext.PendingNetGame = <span class="hljs-built_in">NewObject</span>&lt;UPendingNetGame&gt;();<br>		WorldContext.PendingNetGame-&gt;<span class="hljs-built_in">Initialize</span>(URL); <span class="hljs-comment">//-V595</span><br>		WorldContext.PendingNetGame-&gt;<span class="hljs-built_in">InitNetDriver</span>(); <span class="hljs-comment">//-V595</span><br><br>		<span class="hljs-keyword">return</span> EBrowseReturnVal::Pending;<br>	&#125;<br><br></code></pre></td></tr></table></figure>
+<p>在这里，我们可以看到针对加载的URL不同，会通过不同的方法触发地图加载，对于本地地图，会直接调用<code>LoadMap</code>，对于客户端且URL为网络地址，则通过<code>UPendingNetGame</code>进行网络加载。在UE的DS网络模型下，一般只有当机器为Standalone（单机），或者机器为Server时，才能直接调用<code>LoadMap</code>，其他的Client则需要通过<code>UPendingNetGame</code>进行网络加载，确保网络同步。</p>
+<p><strong>下面我们先看Standalone和Server情况的流程。</strong></p>
+<h3 id="UEngine-LoadMap"><a href="#UEngine-LoadMap" class="headerlink" title="UEngine::LoadMap"></a>UEngine::LoadMap</h3><p><code>LoadMap</code>主要做了以下工作：</p>
+<ol>
+<li>触发一个PreLoadMap委托，通知其他模块即将开始加载地图</li>
+<li>卸载当前的UWorld并清除相关数据</li>
+<li>根据URL开始加载地图，得到一个UWorld并被全局变量<code>GWorld</code>所引用。</li>
+</ol>
+<h3 id="URL"><a href="#URL" class="headerlink" title="URL"></a>URL</h3><p>我们通过URL加载地图，URL是一个字符串，可以表示客户端要连接到的服务器地址，也可以表示本地要加载的地图文件名称，同时URL上还可以附加一些加载用的参数。默认情况下引擎就是在Project Settings中读取配置的<code>GameDefaultMap</code>（Dedicated Server 则读取 <code>ServerDefaultMap</code>）对应的URL并用于LoadMap。<br><img src="/img/Blog/UE/default-map-url.png" srcset="/img/loading.gif" lazyload alt="Project Settings 地图配置" title="加载地图配置"></p>
+<h3 id="UPackage"><a href="#UPackage" class="headerlink" title="UPackage"></a>UPackage</h3><p>地图资源是怎么来的呢？当我们在编辑器中保存一个关卡时，会将其中的World，Level，Actor都序列化为一个UPackage，并保存为一个<code>.umap</code>文件。在引擎加载地图时，就会根据URL尝试加载一个UPackage，此时这个<code>.umap</code>文件中包含的UWorld，ULevel，Actor及其Component包括WorldSettings都将被重新加载至内存中。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-comment">/*************** LoadMap部分代码 ***************/</span><br><br>	<span class="hljs-comment">// Set the world type in the static map, so that UWorld::PostLoad can set the world type</span><br>	<span class="hljs-type">const</span> FName URLMapFName = <span class="hljs-built_in">FName</span>(*URL.Map);<br>	UWorld::WorldTypePreLoadMap.<span class="hljs-built_in">FindOrAdd</span>( URLMapFName ) = WorldContext.WorldType;<br><br>	<span class="hljs-comment">// See if the level is already in memory</span><br>	WorldPackage = <span class="hljs-built_in">FindPackage</span>(<span class="hljs-literal">nullptr</span>, *URL.Map);<br>	<span class="hljs-type">bool</span> bPackageAlreadyLoaded = (WorldPackage != <span class="hljs-literal">nullptr</span>);<br><br>	<span class="hljs-comment">// If the level isn&#x27;t already in memory, load level from disk</span><br>	<span class="hljs-keyword">if</span> (WorldPackage == <span class="hljs-literal">nullptr</span>)<br>	&#123;<br>		WorldPackage = <span class="hljs-built_in">LoadPackage</span>(<span class="hljs-literal">nullptr</span>, *URL.Map, (WorldContext.WorldType == EWorldType::PIE ? LOAD_PackageForPIE : LOAD_None));<br>	&#125;<br><br>	<span class="hljs-comment">// Find the newly loaded world.</span><br>	NewWorld = UWorld::<span class="hljs-built_in">FindWorldInPackage</span>(WorldPackage);<br><br>	<span class="hljs-comment">// 为创建的UWorld设置GameInstance</span><br>	NewWorld-&gt;<span class="hljs-built_in">SetGameInstance</span>(WorldContext.OwningGameInstance);<br><br>	GWorld = NewWorld;<br>	WorldContext.<span class="hljs-built_in">SetCurrentWorld</span>(NewWorld);<br>	WorldContext.<span class="hljs-built_in">World</span>()-&gt;WorldType = WorldContext.WorldType;<br><br>	<span class="hljs-comment">// 创建GameMode</span><br>	WorldContext.<span class="hljs-built_in">World</span>()-&gt;<span class="hljs-built_in">SetGameMode</span>(URL);<br></code></pre></td></tr></table></figure>
+
+<h3 id="InitializeActorsForPlay"><a href="#InitializeActorsForPlay" class="headerlink" title="InitializeActorsForPlay"></a>InitializeActorsForPlay</h3><p>在World加载完成后，将调用<code>UWorld::InitializeActorsForPlay</code>初始化地图中的Actor。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-comment">/*************** LoadMap部分代码 ***************/</span><br><br>	<span class="hljs-comment">// Initialize gameplay for the level.</span><br>	&#123;<br>		<span class="hljs-function">FRegisterComponentContext <span class="hljs-title">Context</span><span class="hljs-params">(WorldContext.World())</span></span>;<br>		WorldContext.<span class="hljs-built_in">World</span>()-&gt;<span class="hljs-built_in">InitializeActorsForPlay</span>(URL, <span class="hljs-literal">true</span>, &amp;Context);<br>		Context.<span class="hljs-built_in">Process</span>();<br>	&#125;<br></code></pre></td></tr></table></figure>
+<p>此方法主要完成以下工作：</p>
+<ol>
+<li>在服务端 &#x2F; Standalone 下调用<code>AuthorityGameMode-&gt;InitGame</code>解析URL参数并为World生成<code>GameSession</code>（Client端不存在<code>GameMode</code>，会跳过此步）</li>
+<li>通过<code>UpdateWorldComponents</code>（底层调用<code>UActorComponent::RegisterComponentWithWorld</code>）向World注册地图中的ActorComponent</li>
+<li>在循环中为每个Level调用<code>ULevel::RouteActorInitialize</code>初始化其中的Actors，先触发每个Actor的<code>PreInitializeComponents</code>，再依次调用<code>InitializeComponents</code>和<code>PostInitializeComponents</code></li>
+</ol>
+<h3 id="SpawnPlayActor"><a href="#SpawnPlayActor" class="headerlink" title="SpawnPlayActor"></a>SpawnPlayActor</h3><p>经过InitializeActorsForPlay后，地图中的Actor，Component以及GameMode都初始化完毕了，现在需要为玩家生成其Actor。通过调用GameInstance中的所有LocalPlayer的<code>SpawnPlayActor</code>方法。当然，对于作为Dedicated Server的机器，是不存在LocalPlayer的，所以不会生成玩家的Actor。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-comment">/*************** LoadMap部分代码 ***************/</span><br><br><span class="hljs-comment">// Spawn play actors for all active local players</span><br><span class="hljs-keyword">if</span> (WorldContext.OwningGameInstance != <span class="hljs-literal">NULL</span>)<br>&#123;<br>	<span class="hljs-keyword">for</span>(<span class="hljs-keyword">auto</span> It = WorldContext.OwningGameInstance-&gt;<span class="hljs-built_in">GetLocalPlayerIterator</span>(); It; ++It)<br>	&#123;<br>		FString Error2;<br>		<span class="hljs-keyword">if</span>(!(*It)-&gt;<span class="hljs-built_in">SpawnPlayActor</span>(URL.<span class="hljs-built_in">ToString</span>(<span class="hljs-number">1</span>),Error2,WorldContext.<span class="hljs-built_in">World</span>()))<br>		&#123;<br>			<span class="hljs-built_in">UE_LOG</span>(LogEngine, Fatal, <span class="hljs-built_in">TEXT</span>(<span class="hljs-string">&quot;Couldn&#x27;t spawn player: %s&quot;</span>), *Error2);<br>		&#125;<br>	&#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>最终会为每个LocalPlayer生成一个<code>PlayerController</code>。SpawnPlayActor接口代码如下：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">ULocalPlayer::SpawnPlayActor</span><span class="hljs-params">(<span class="hljs-type">const</span> FString&amp; URL,FString&amp; OutError, UWorld* InWorld)</span></span><br><span class="hljs-function"></span>&#123;<br>	<span class="hljs-keyword">if</span> (!InWorld-&gt;<span class="hljs-built_in">IsNetMode</span>(NM_Client))<br>	&#123;<br>		<span class="hljs-comment">//...</span><br>		PlayerController = InWorld-&gt;<span class="hljs-built_in">SpawnPlayActor</span>(<span class="hljs-keyword">this</span>, ROLE_SimulatedProxy, PlayerURL, UniqueId, OutError, GEngine-&gt;<span class="hljs-built_in">GetGamePlayers</span>(InWorld).<span class="hljs-built_in">Find</span>(<span class="hljs-keyword">this</span>));<br>	&#125;<br>	<span class="hljs-keyword">else</span><br>	&#123;<br>		<span class="hljs-comment">// Statically bind to the specified player controller</span><br>		UClass* PCClass = PendingLevelPlayerControllerClass;<br>		<span class="hljs-comment">// The PlayerController gets replicated from the client though the engine assumes that every Player always has</span><br>		<span class="hljs-comment">// a valid PlayerController so we spawn a dummy one that is going to be replaced later.</span><br><br>		<span class="hljs-comment">//</span><br>		<span class="hljs-comment">// Look at APlayerController::OnActorChannelOpen + UNetConnection::HandleClientPlayer for the code the</span><br>		<span class="hljs-comment">// replaces this fake player controller with the real replicated one from the server</span><br>		<span class="hljs-comment">//</span><br>		FActorSpawnParameters SpawnInfo;<br>		SpawnInfo.ObjectFlags |= RF_Transient;	<span class="hljs-comment">// We never want to save player controllers into a map</span><br>		PlayerController = InWorld-&gt;<span class="hljs-built_in">SpawnActor</span>&lt;APlayerController&gt;(PCClass, SpawnInfo);<br>		<span class="hljs-type">const</span> int32 PlayerIndex = GEngine-&gt;<span class="hljs-built_in">GetGamePlayers</span>(InWorld).<span class="hljs-built_in">Find</span>(<span class="hljs-keyword">this</span>);<br>		PlayerController-&gt;NetPlayerIndex = PlayerIndex;<br>		PlayerController-&gt;Player = <span class="hljs-keyword">this</span>;<br>	&#125;<br>	<span class="hljs-keyword">return</span> PlayerController != <span class="hljs-literal">NULL</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+<p>在这里，客户端和服务端生成PlayerController的逻辑是不一样的：在Standalone和ListenServer模式下（DedicatedServer没有LocalPlayer），会直接调用<code>UWorld::SpawnPlayActor</code>生成权威的PlayerController（这里传入<code>ROLE_SimulatedProxy</code>是因为该玩家为本机权威端的LocalPlayer，不需要像远端连接那样作为<code>ROLE_AutonomousProxy</code>跨网同步输入；真正通过网络加入的客户端在后续<code>NMT_Join</code>触发<code>UWorld::SpawnPlayActor</code>时传入的才是<code>ROLE_AutonomousProxy</code>）。对于Client，则通过<code>SpawnActor</code>生成PC，从代码的注释可以看到，UE认为此处生成的是一个临时的PC，后续会用通过网络同步接收服务端复制过来的权威PC替换此临时PC。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-function">APlayerController* <span class="hljs-title">UWorld::SpawnPlayActor</span><span class="hljs-params">(UPlayer* NewPlayer, ENetRole RemoteRole, <span class="hljs-type">const</span> FURL&amp; InURL, <span class="hljs-type">const</span> FUniqueNetIdRepl&amp; UniqueId, FString&amp; Error, uint8 InNetPlayerIndex)</span></span><br><span class="hljs-function"></span>&#123;<br>	<span class="hljs-keyword">if</span> (AGameModeBase* <span class="hljs-type">const</span> GameMode = <span class="hljs-built_in">GetAuthGameMode</span>())<br>	&#123;<br>		<span class="hljs-comment">// Give the GameMode a chance to accept the login</span><br>		APlayerController* <span class="hljs-type">const</span> NewPlayerController = GameMode-&gt;<span class="hljs-built_in">Login</span>(NewPlayer, RemoteRole, *InURL.Portal, Options, UniqueId, Error);<br><br>		<span class="hljs-comment">// Possess the newly-spawned player.</span><br>		NewPlayerController-&gt;NetPlayerIndex = InNetPlayerIndex;<br>		NewPlayerController-&gt;<span class="hljs-built_in">SetRole</span>(ROLE_Authority);<br>		NewPlayerController-&gt;<span class="hljs-built_in">SetReplicates</span>(RemoteRole != ROLE_None);<br>		<span class="hljs-keyword">if</span> (RemoteRole == ROLE_AutonomousProxy)<br>		&#123;<br>			NewPlayerController-&gt;<span class="hljs-built_in">SetAutonomousProxy</span>(<span class="hljs-literal">true</span>);<br>		&#125;<br>		NewPlayerController-&gt;<span class="hljs-built_in">SetPlayer</span>(NewPlayer);<br>		GameMode-&gt;<span class="hljs-built_in">PostLogin</span>(NewPlayerController);<br>		<span class="hljs-keyword">return</span> NewPlayerController;<br>	&#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+<p>继续深入<code>UWorld::SpawnPlayActor</code>可以看到，<code>AGameModeBase::Login</code>生成并返回一个<code>PlayerController</code>。并在生成完成后为其设置其网络Role，LocalPlayer等字段。最终通过<code>AGameModeBase::PostLogin</code>&#x3D;&gt;<code>AGameModeBase::HandleStartingNewPlayer</code>&#x3D;&gt;<code>AGameModeBase::RestartPlayer</code>尝试在出生点为玩家生成一个被其PC拥有（Possess）的Pawn。</p>
+<h3 id="BeginPlay"><a href="#BeginPlay" class="headerlink" title="BeginPlay"></a>BeginPlay</h3><p>终于，引擎为每个LocalPlayer生成了他们在游戏中的逻辑实体PlayerController，以及其控制的在世界中的代表Pawn。剩下要做的就是调用BeginPlay函数，开始游戏逻辑。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-comment">/*************** LoadMap部分代码 ***************/</span><br><br>	<span class="hljs-keyword">if</span> (GEngine &amp;&amp; GEngine-&gt;XRSystem.<span class="hljs-built_in">IsValid</span>())<br>	&#123;<br>		GEngine-&gt;XRSystem-&gt;<span class="hljs-built_in">OnBeginPlay</span>(WorldContext);<br>	&#125;<br>	WorldContext.<span class="hljs-built_in">World</span>()-&gt;<span class="hljs-built_in">BeginPlay</span>();<br><br></code></pre></td></tr></table></figure>
+<p>服务端 &#x2F; Standalone 下的完整调用链路是：<code>UWorld::BeginPlay()</code> → <code>AWorldSettings::NotifyBeginPlay()</code> → <code>AGameModeBase::StartPlay()</code> → <code>AGameStateBase::HandleBeginPlay()</code> → 遍历世界中的所有Actor调用<code>DispatchBeginPlay()</code>，进而触发其所有Component的<code>BeginPlay</code>。</p>
+<p>需要注意的是，**Client 端不存在 <code>GameMode</code>**。Client 端会在服务端 <code>GameState</code> 复制过来的 <code>bReplicatedHasBegunPlay</code> 属性触发 <code>OnRep_ReplicatedHasBegunPlay</code> 时，再由 <code>WorldSettings-&gt;NotifyBeginPlay()</code> 统一驱动本地所有 Actor 执行 <code>BeginPlay</code>。</p>
+<h2 id="Tick"><a href="#Tick" class="headerlink" title="Tick"></a>Tick</h2><p>EngineInit完成后，便进入游戏循环，每次调用EngineTick，都会调用至<code>UGameEngine::Tick</code>，并触发World以及所有Actor的Tick方法。</p>
+<h2 id="Client的加载-UPendingNetGame"><a href="#Client的加载-UPendingNetGame" class="headerlink" title="Client的加载(UPendingNetGame)"></a>Client的加载(UPendingNetGame)</h2><p>现在说一下DS网络模型下Client的加载方式，我们在<code>UEngine::Browse</code>中已经看到了，Client不会直接调用LoadMap，而是创建一个<code>UPendingNetGame</code>实例来连接服务器，通过网络加载地图。客户端会用<code>UPendingNetGame</code>初始化NetDriver并根据URL尝试和服务器建立连接，并在<code>UPendingNetGame::BeginHandshake</code>开始握手流程，握手的步骤如下：</p>
+<ol>
+<li>在<code>UPendingNetGame::SendInitialJoin</code>方法中，客户端通过ServerConnection向服务端发送<code>NMT_Hello</code>消息。</li>
+<li>服务端在<code>UWorld::NotifyControlMessage</code>中收到<code>NMT_Hello</code>后，向客户端发送<code>NMT_Challenge</code>消息。</li>
+<li>客户端接收<code>NMT_Challenge</code>，向服务端发送<code>NMT_Login</code>。</li>
+<li>服务端接收<code>NMT_Login</code>，根据客户端在消息中携带的信息用<code>AGameModeBase::PreLoginAsync</code>（默认内部转发至<code>PreLogin</code>）判断是否允许该客户端加入，判断通过后触发<code>UWorld::WelcomePlayer</code>，向客户端发送<code>NMT_Welcome</code>消息。</li>
+<li>客户端接收并记录<code>NMT_Welcome</code>消息中携带的目标地图名称，向服务端发送<code>NMT_Netspeed</code>消息及连接的网络速度。</li>
+</ol>
+<p>至此，客户端认为自己已经成功连接至服务器，将<code>bSuccessfullyConnected</code>标志置为True。接着客户端在引擎Tick中<code>UEngine::TickWorldTravel</code>根据此标志位调用至LoadMap函数加载地图。后面的加载流程就和前面说的一样了。</p>
+<p>在Client加载地图成功后，<code>bLoadedMapSuccessfully</code>标志会置为True，接着客户端将触发<code>UPendingNetGame::TravelCompleted</code>向服务端发送<code>NMT_Join</code>消息，表示客户端已经成功加载地图，请求加入比赛。</p>
+<p>服务端接收<code>NMT_Join</code>，并根据对应的ClientConnection通过<code>UWorld::SpawnPlayActor</code>（此时<code>RemoteRole</code>为<code>ROLE_AutonomousProxy</code>）为该连接生成对应的权威PlayerController和Pawn。生成的权威PlayerController将被复制到所属连接的客户端，并覆盖其原有的于LoadMap中生成的临时PlayerController。</p>
+<pre><code class=" mermaid">sequenceDiagram
+    participant C as Client (UPendingNetGame)
+    participant S as Dedicated Server
+
+    C-&gt;&gt;S: NMT_Hello (SendInitialJoin)
+    S--&gt;&gt;C: NMT_Challenge
+    C-&gt;&gt;S: NMT_Login
+    Note over S: PreLoginAsync / PreLogin 校验
+    S--&gt;&gt;C: NMT_Welcome (携带目标地图名)
+    C-&gt;&gt;S: NMT_Netspeed
+    Note over C: bSuccessfullyConnected = true&lt;br/&gt;TickWorldTravel -&gt; LoadMap&lt;br/&gt;生成临时本地 PlayerController
+    C-&gt;&gt;S: NMT_Join (TravelCompleted)
+    Note over S: SpawnPlayActor (ROLE_AutonomousProxy)&lt;br/&gt;GameMode::Login -&gt; PostLogin -&gt; RestartPlayer
+    S--&gt;&gt;C: 复制权威 PlayerController / PlayerState / Pawn
+    Note over C: 用权威 PC 替换临时 PC&lt;br/&gt;GameState 复制触发本地 BeginPlay
+</code></pre>
+
+<h2 id="小结：对多人-Gameplay-开发的实际影响"><a href="#小结：对多人-Gameplay-开发的实际影响" class="headerlink" title="小结：对多人 Gameplay 开发的实际影响"></a>小结：对多人 Gameplay 开发的实际影响</h2><p>理清这条链路后，一个直接的工程结论是：**多人项目里不能把依赖 <code>PlayerState</code>、<code>Controller</code> 或网络角色的初始化全塞进 <code>Character::BeginPlay</code>**。在客户端上，Actor 的 <code>BeginPlay</code>、权威 <code>PlayerController</code> 替换、<code>PlayerState</code> 复制到达和 <code>Pawn</code> 复制到达之间并没有严格固定的先后顺序，因此像 GAS 的 <code>InitAbilityActorInfo</code> 这类跨对象绑定，必须分散到 <code>PossessedBy</code>（服务端）以及 <code>OnRep_PlayerState</code> &#x2F; <code>OnRep_Controller</code>（客户端）等状态就绪回调里做幂等兜底。</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/Unreal/" class="category-chain-item">Unreal</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/Unreal/%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86/" class="category-chain-item">底层原理</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/UE5/" class="print-no-link">#UE5</a>
+      
+        <a href="/tags/GameplayFramework/" class="print-no-link">#GameplayFramework</a>
+      
+        <a href="/tags/%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/" class="print-no-link">#启动流程</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>UE启动流程梳理</div>
+      <div>https://lp0i.github.io/2025/06/15/Unreal/底层/Launch/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>Lpoi</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2025年6月15日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/2026/10/23/Unreal/ApexLikeFPSDemo/UE-ApexLikeDemo-Network-Fire-Timing/" title="UE5网络射击：射速校验与GameplayCue发送限制">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">UE5网络射击：射速校验与GameplayCue发送限制</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/2025/04/28/Unreal/UE-Gameplay/" title="UE5学习记录：Gameplay基础与GAS核心机制">
+                        <span class="hidden-mobile">UE5学习记录：Gameplay基础与GAS核心机制</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  <script>
+  Fluid.utils.createScript('https://lib.baomitu.com/mermaid/8.14.0/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default"});
+
+    Fluid.utils.listenDOMLoaded(function() {
+      Fluid.events.registerRefreshCallback(function() {
+        if ('mermaid' in window) {
+          mermaid.init();
+        }
+      });
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+    <div class="statistics">
+  
+  
+
+  
+    
+      <span id="busuanzi_container_site_pv" style="display: none">
+        总访问量 
+        <span id="busuanzi_value_site_pv"></span>
+         次
+      </span>
+    
+    
+      <span id="busuanzi_container_site_uv" style="display: none">
+        总访客数 
+        <span id="busuanzi_value_site_uv"></span>
+         人
+      </span>
+    
+    
+
+  
+
+</div>
+
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    window.tocbot.init(Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc));
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+</body>
+</html>

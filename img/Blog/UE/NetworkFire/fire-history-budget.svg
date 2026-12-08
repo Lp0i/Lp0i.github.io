@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="580" viewBox="0 0 1100 580">
+  <defs>
+    <style>
+      text { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; fill: #1f2937; }
+      .title { font-size: 24px; font-weight: 700; }
+      .step { font-size: 17px; font-weight: 700; }
+      .sub { font-size: 14px; fill: #64748b; }
+      .col-hd { font-size: 19px; font-weight: 700; }
+      .val { font-family: Consolas, 'Courier New', monospace; font-size: 24px; font-weight: 700; }
+      .formula { font-family: Consolas, 'Courier New', monospace; font-size: 15px; fill: #64748b; }
+      .verdict { font-size: 22px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect width="1100" height="580" rx="12" fill="#ffffff"/>
+  <rect x="1" y="1" width="1098" height="578" rx="11" fill="none" stroke="#e5e7eb" stroke-width="1.5"/>
+
+  <text x="36" y="48" class="title">历史窗口截断对比：55.56 ms（旧） vs 100 ms（新）</text>
+
+  <!-- Column cards -->
+  <rect x="300" y="76" width="365" height="474" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+  <rect x="695" y="76" width="365" height="474" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+
+  <text x="482" y="112" text-anchor="middle" class="col-hd" fill="#c2410c">旧规则：仅保留 1 发间隔</text>
+  <text x="482" y="136" text-anchor="middle" class="sub">历史窗口 ≈ 55.56 ms</text>
+  <text x="877" y="112" text-anchor="middle" class="col-hd" fill="#1d4ed8">新规则：独立 100 ms 窗口</text>
+  <text x="877" y="136" text-anchor="middle" class="sub">历史窗口与射速解耦</text>
+
+  <!-- Row 1 -->
+  <text x="36" y="188" class="step">1. 首发在 0 ms 通过</text>
+  <text x="36" y="212" class="sub">Next 推进 1 个间隔</text>
+  <text x="482" y="202" text-anchor="middle" class="val">55.56 ms</text>
+  <text x="877" y="202" text-anchor="middle" class="val">55.56 ms</text>
+  <line x1="322" y1="230" x2="642" y2="230" stroke="#fed7aa"/>
+  <line x1="717" y1="230" x2="1037" y2="230" stroke="#bfdbfe"/>
+
+  <!-- Row 2 -->
+  <text x="36" y="274" class="step">2. 148 ms 截断历史</text>
+  <text x="36" y="298" class="sub">丢包恢复，2 发集中到达前</text>
+  <text x="482" y="264" text-anchor="middle" class="formula">max(55.56, 148 - 55.56)</text>
+  <text x="482" y="300" text-anchor="middle" class="val" fill="#c2410c">92.44 ms（被抬高）</text>
+  <text x="877" y="264" text-anchor="middle" class="formula">max(55.56, 148 - 100)</text>
+  <text x="877" y="300" text-anchor="middle" class="val" fill="#1d4ed8">55.56 ms（保留）</text>
+  <line x1="322" y1="322" x2="642" y2="322" stroke="#fed7aa"/>
+  <line x1="717" y1="322" x2="1037" y2="322" stroke="#bfdbfe"/>
+
+  <!-- Row 3 -->
+  <text x="36" y="366" class="step">3. 同帧接受这 2 发后</text>
+  <text x="36" y="390" class="sub">Next 再累加 2 个间隔</text>
+  <text x="482" y="382" text-anchor="middle" class="val" fill="#c2410c">203.56 ms</text>
+  <text x="877" y="382" text-anchor="middle" class="val" fill="#1d4ed8">166.67 ms</text>
+  <line x1="322" y1="408" x2="642" y2="408" stroke="#fed7aa"/>
+  <line x1="717" y1="408" x2="1037" y2="408" stroke="#bfdbfe"/>
+
+  <!-- Row 4 -->
+  <text x="36" y="458" class="step">4. 168 ms 收到第 4 发</text>
+  <text x="36" y="482" class="sub">网络恢复正常，容差 20 ms</text>
+  <text x="482" y="454" text-anchor="middle" class="sub">168 vs 203.56 → 提前 35.56 ms</text>
+  <rect x="412" y="474" width="140" height="44" rx="22" fill="#fee2e2" stroke="#f87171"/>
+  <text x="482" y="504" text-anchor="middle" class="verdict" fill="#b91c1c">误拒</text>
+
+  <text x="877" y="454" text-anchor="middle" class="sub">168 ≥ 166.67 → 到达允许时间</text>
+  <rect x="807" y="474" width="140" height="44" rx="22" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="877" y="504" text-anchor="middle" class="verdict" fill="#15803d">通过</text>
+</svg>

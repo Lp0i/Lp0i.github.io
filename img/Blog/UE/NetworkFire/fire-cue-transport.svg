@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="630" viewBox="0 0 1100 630">
+  <defs>
+    <style>
+      text { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; fill: #1f2937; }
+      .title { font-size: 24px; font-weight: 700; }
+      .sec { font-size: 18px; font-weight: 700; }
+      .box-t { font-size: 17px; font-weight: 700; }
+      .body { font-size: 15px; }
+      .small { font-size: 13.5px; fill: #64748b; }
+      .code { font-family: Consolas, 'Courier New', monospace; font-size: 16px; fill: #1e293b; }
+      .blue-box { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.5; }
+      .red-box { fill: #fef2f2; stroke: #fca5a5; stroke-width: 1.5; }
+      .gray-box { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+    </style>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="630" rx="12" fill="#ffffff"/>
+  <rect x="1" y="1" width="1098" height="628" rx="11" fill="none" stroke="#e5e7eb" stroke-width="1.5"/>
+
+  <text x="36" y="46" class="title">GameplayCue 合并前后：同一次网络更新中的 RPC 额度对比</text>
+
+  <!-- Shared RPC bar -->
+  <rect x="36" y="66" width="1028" height="44" rx="8" class="gray-box"/>
+  <text x="550" y="94" text-anchor="middle" class="code">底层共用同一个 RPC：NetMulticast_InvokeGameplayCueExecuted_WithParams（默认上限 2 次）</text>
+
+  <!-- Before -->
+  <text x="36" y="148" class="sec">合并前：2 发命中分别触发 Fire / Impact，共 4 次同名 RPC</text>
+  <g text-anchor="middle">
+    <rect x="36" y="168" width="235" height="96" rx="8" class="blue-box"/>
+    <text x="153" y="198" class="box-t">第1发 Fire</text>
+    <text x="153" y="224" class="body" fill="#1d4ed8">进入发送队列</text>
+    <text x="153" y="248" class="small">第 1 / 2 次</text>
+
+    <rect x="300" y="168" width="235" height="96" rx="8" class="blue-box"/>
+    <text x="417" y="198" class="box-t">第1发 Impact</text>
+    <text x="417" y="224" class="body" fill="#1d4ed8">进入发送队列</text>
+    <text x="417" y="248" class="small">第 2 / 2 次</text>
+
+    <rect x="564" y="168" width="235" height="96" rx="8" class="red-box"/>
+    <text x="681" y="198" class="box-t">第2发 Fire</text>
+    <text x="681" y="224" class="body" fill="#b91c1c">超额丢弃</text>
+    <text x="681" y="248" class="small">第 3 次（触发警告）</text>
+
+    <rect x="828" y="168" width="236" height="96" rx="8" class="red-box"/>
+    <text x="946" y="198" class="box-t">第2发 Impact</text>
+    <text x="946" y="224" class="body" fill="#b91c1c">超额丢弃</text>
+    <text x="946" y="248" class="small">第 4 次（触发警告）</text>
+  </g>
+
+  <line x1="36" y1="296" x2="1064" y2="296" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- After -->
+  <text x="36" y="336" class="sec">合并后：HitResult 与 ImpactType 写入 EffectContext，每发只调 1 次 Fire Cue</text>
+  <text x="1064" y="336" text-anchor="end" class="sec" fill="#15803d">共 2 次 RPC（额度内）</text>
+
+  <g text-anchor="middle">
+    <rect x="36" y="358" width="490" height="78" rx="8" class="blue-box"/>
+    <text x="281" y="390" class="box-t">第1发 Fire Cue（含 HitResult + ImpactType + Tracer）</text>
+    <text x="281" y="416" class="small">第 1 / 2 次 RPC</text>
+
+    <rect x="574" y="358" width="490" height="78" rx="8" class="blue-box"/>
+    <text x="819" y="390" class="box-t">第2发 Fire Cue（含 HitResult + ImpactType + Tracer）</text>
+    <text x="819" y="416" class="small">第 2 / 2 次 RPC</text>
+  </g>
+
+  <line x1="281" y1="436" x2="281" y2="480" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="819" y1="436" x2="819" y2="480" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+
+  <g text-anchor="middle">
+    <rect x="36" y="488" width="490" height="106" rx="8" class="gray-box"/>
+    <text x="281" y="518" class="body" fill="#475569">远端接收后本地拆包调用（不发新 Cue）</text>
+    <text x="281" y="548" class="code">HandleFireGameplayCue(Parameters)</text>
+    <text x="281" y="576" class="code">HandleImpactGameplayCue(Parameters)</text>
+
+    <rect x="574" y="488" width="490" height="106" rx="8" class="gray-box"/>
+    <text x="819" y="518" class="body" fill="#475569">远端接收后本地拆包调用（不发新 Cue）</text>
+    <text x="819" y="548" class="code">HandleFireGameplayCue(Parameters)</text>
+    <text x="819" y="576" class="code">HandleImpactGameplayCue(Parameters)</text>
+  </g>
+</svg>

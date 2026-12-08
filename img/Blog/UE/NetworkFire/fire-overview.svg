@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="450" viewBox="0 0 1200 450">
+  <defs>
+    <style>
+      text { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; fill: #1f2937; }
+      .title { font-size: 24px; font-weight: 700; }
+      .col-title { font-size: 18px; font-weight: 700; }
+      .box-title { font-size: 16px; font-weight: 700; }
+      .sub { font-size: 14px; fill: #4b5563; }
+      .mono { font-family: Consolas, 'Courier New', monospace; font-size: 13.5px; fill: #374151; }
+      .edge-label { font-size: 13px; font-weight: 700; }
+      .edge-sub { font-size: 12px; fill: #64748b; }
+    </style>
+    <marker id="arr-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,1 L8,4.5 L0,8 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-teal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,1 L8,4.5 L0,8 Z" fill="#0d9488"/>
+    </marker>
+    <marker id="arr-amber" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,1 L8,4.5 L0,8 Z" fill="#d97706"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="450" rx="12" fill="#ffffff"/>
+  <rect x="1" y="1" width="1198" height="448" rx="11" fill="none" stroke="#e5e7eb" stroke-width="1.5"/>
+
+  <text x="36" y="46" class="title">全自动开火的客户端预测与服务端结算链路</text>
+
+  <!-- Column 1: Owning Client -->
+  <rect x="30" y="72" width="290" height="344" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="175" y="106" text-anchor="middle" class="col-title" fill="#1e40af">Owning Client（射手）</text>
+
+  <rect x="48" y="128" width="254" height="96" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4"/>
+  <text x="175" y="156" text-anchor="middle" class="box-title">1. 本地预测开火</text>
+  <text x="175" y="181" text-anchor="middle" class="sub">预扣弹药 · 分配 LocalShotId</text>
+  <text x="175" y="204" text-anchor="middle" class="sub">立即播动画 / 曳光 / 本地命中</text>
+
+  <rect x="48" y="286" width="254" height="102" rx="8" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.4"/>
+  <text x="175" y="315" text-anchor="middle" class="box-title" fill="#0f766e">4. 收到回执并校正</text>
+  <text x="175" y="340" text-anchor="middle" class="sub">消费 Pending 预测记录</text>
+  <text x="175" y="363" text-anchor="middle" class="sub">预测 Miss 权威 Hit 时补播特效</text>
+
+  <!-- Column 2: Dedicated Server -->
+  <rect x="466" y="72" width="308" height="344" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="620" y="106" text-anchor="middle" class="col-title" fill="#0f172a">Dedicated Server（权威）</text>
+
+  <rect x="484" y="128" width="272" height="104" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="620" y="156" text-anchor="middle" class="box-title">2. 射速与弹药校验</text>
+  <text x="620" y="179" text-anchor="middle" class="mono">TryCommitServerShot</text>
+  <text x="620" y="201" text-anchor="middle" class="sub">提前容差 · 历史窗口 · 同帧上限</text>
+  <text x="620" y="221" text-anchor="middle" class="sub" fill="#b45309">（不通过则直接回 Rejected）</text>
+
+  <rect x="484" y="274" width="272" height="114" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="620" y="302" text-anchor="middle" class="box-title">3. 权威弹道与伤害结算</text>
+  <text x="620" y="326" text-anchor="middle" class="sub">权威视点 + 采样散布 + 抛物线检测</text>
+  <text x="620" y="348" text-anchor="middle" class="sub">先判 ImpactType，再应用伤害 GE</text>
+  <text x="620" y="370" text-anchor="middle" class="sub">同步权威弹药与已处理发号</text>
+
+  <line x1="620" y1="232" x2="620" y2="268" stroke="#64748b" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <!-- Column 3: Simulated Clients -->
+  <rect x="918" y="72" width="252" height="344" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="1044" y="106" text-anchor="middle" class="col-title" fill="#b45309">Simulated Client（旁观）</text>
+
+  <rect x="936" y="184" width="216" height="156" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4"/>
+  <text x="1044" y="218" text-anchor="middle" class="box-title" fill="#92400e">5. 播放远端表现</text>
+  <text x="1044" y="248" text-anchor="middle" class="sub">收到单次 Fire Cue 后</text>
+  <text x="1044" y="272" text-anchor="middle" class="sub">本地拆包同时驱动</text>
+  <text x="1044" y="296" text-anchor="middle" class="sub">枪口 / 枪声 / 曳光 / 命中</text>
+  <text x="1044" y="322" text-anchor="middle" class="edge-sub">（射手本机跳过防重复）</text>
+
+  <!-- Arrow: Client -> Server (TargetData) -->
+  <line x1="302" y1="176" x2="478" y2="176" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <text x="392" y="152" text-anchor="middle" class="edge-label" fill="#1d4ed8">TargetData</text>
+  <text x="392" y="168" text-anchor="middle" class="edge-sub">AimDir + ShotId</text>
+
+  <!-- Arrow: Server -> Client (ClientConfirmShot) -->
+  <line x1="484" y1="336" x2="308" y2="336" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <text x="392" y="312" text-anchor="middle" class="edge-label" fill="#0f766e">ClientConfirmShot</text>
+  <text x="392" y="328" text-anchor="middle" class="edge-sub">Reliable Client RPC</text>
+
+  <!-- Arrow: Server -> Simulated (Fire GameplayCue) -->
+  <path d="M756,330 H838 V262 H930" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+  <text x="846" y="228" text-anchor="middle" class="edge-label" fill="#b45309">Fire Cue</text>
+  <text x="846" y="246" text-anchor="middle" class="edge-sub">Unreliable Multicast</text>
+</svg>
