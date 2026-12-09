@@ -59,6 +59,10 @@
 
 
 
+  
+<link rel="stylesheet" href="/css/mermaid-zoom.css">
+
+
 
   <script id="fluid-configs">
     var Fluid = window.Fluid || {};
@@ -206,6 +210,80 @@
               <div class="col-12 col-md-10 m-auto">
                 
 
+
+  <div class="row mx-auto index-card">
+    
+    
+    <article class="col-12 col-md-12 mx-auto index-info">
+      <h2 class="index-header">
+        
+        <a href="/2026/12/09/Unreal/ApexLikeFPSDemo/UE-ApexLikeDemo-Movement-Prediction/" target="_self">
+          UE5 自定义 CMC 移动预测：滑铲、合步与网络纠正链路
+        </a>
+      </h2>
+
+      
+      <a class="index-excerpt index-excerpt__noimg" href="/2026/12/09/Unreal/ApexLikeFPSDemo/UE-ApexLikeDemo-Movement-Prediction/" target="_self">
+        <div>
+          在多人 FPS 里，冲刺、滑铲和跳跃疲劳如果只靠客户端发 Server RPC 去改 MaxWalkSpeed 或叠加速度，高延迟下客户端本地执行和服务端的实际生效时机一定会错开，结果就是频繁拉扯回弹。要把这些自定义移动机制放进 UE 的预测与纠正体系里，就必须沿着 UCharacterMovementComponent（CMC）原生提供的预测接口做扩展。 这篇文章结合 ApexLikeFPSDe
+        </div>
+      </a>
+
+      <div class="index-btm post-metas">
+        
+          <div class="post-meta mr-3">
+            <i class="iconfont icon-date"></i>
+            <time datetime="2026-12-09 14:40" pubdate>
+              2026-12-09
+            </time>
+          </div>
+        
+        
+          <div class="post-meta mr-3 d-flex align-items-center">
+            <i class="iconfont icon-category"></i>
+            
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/Unreal/" class="category-chain-item">Unreal</a>
+  
+  
+    <span>></span>
+    
+  <a href="/categories/Unreal/ApexLikeFPSDemo/" class="category-chain-item">ApexLikeFPSDemo</a>
+  
+  
+
+  
+
+      </span>
+    
+  
+</span>
+
+          </div>
+        
+        
+          <div class="post-meta">
+            <i class="iconfont icon-tags"></i>
+            
+              <a href="/tags/UE5/">#UE5</a>
+            
+              <a href="/tags/%E7%BD%91%E7%BB%9C%E5%90%8C%E6%AD%A5/">#网络同步</a>
+            
+              <a href="/tags/FPS/">#FPS</a>
+            
+              <a href="/tags/3C/">#3C</a>
+            
+          </div>
+        
+      </div>
+    </article>
+  </div>
 
   <div class="row mx-auto index-card">
     
@@ -508,14 +586,14 @@
       <h2 class="index-header">
         
         <a href="/2025/04/28/Unreal/UE-Gameplay/" target="_self">
-          UE5学习记录：Gameplay基础与GAS核心机制
+          UE5 GAS 核心机制学习记录
         </a>
       </h2>
 
       
       <a class="index-excerpt index-excerpt__noimg" href="/2025/04/28/Unreal/UE-Gameplay/" target="_self">
         <div>
-          在这里记录一下前期阅读UE5官方文档、GASDocumentation以及源码过程中产生的一些疑问、笔记，以及后续在实战项目中回看修正后的理解。 Gameplay、网络相关Pawn、PlayerController(PC)、PlayerState(PS)的生成过程当玩家连接至服务器时，Server为玩家生成操控角色的流程在UWorld::SpawnPlayActor中完成。在该方法中会调用服务端的
+          在这里记录一下前期阅读UE5官方文档、GASDocumentation以及源码过程中梳理的GAS核心机制笔记，以及后续在实战项目中回看修正后的理解。 AttributeSetAttributeSet是定义持有和管理Attribute（属性）的类，属性必须在AttributeSet中定义，并注册到ASC中。AttributeSet持有和管理一系列属性，并提供修改和读取属性的接口。自定义一个Attri
         </div>
       </a>
 
@@ -564,8 +642,6 @@
               <a href="/tags/UE5/">#UE5</a>
             
               <a href="/tags/GAS/">#GAS</a>
-            
-              <a href="/tags/GameplayFramework/">#GameplayFramework</a>
             
           </div>
         
@@ -988,6 +1064,10 @@
   <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
 
 
+
+
+  
+<script src="/js/mermaid-zoom.js"></script>
 
 
 

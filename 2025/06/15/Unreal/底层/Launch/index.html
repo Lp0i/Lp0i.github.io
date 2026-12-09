@@ -29,7 +29,7 @@
 <meta property="og:image" content="https://lp0i.github.io/img/Blog/UE/launch-dir.png">
 <meta property="og:image" content="https://lp0i.github.io/img/Blog/UE/default-map-url.png">
 <meta property="article:published_time" content="2025-06-15T06:56:18.000Z">
-<meta property="article:modified_time" content="2026-12-08T17:06:49.469Z">
+<meta property="article:modified_time" content="2026-12-09T07:51:06.955Z">
 <meta property="article:author" content="Lpoi">
 <meta property="article:tag" content="UE5">
 <meta property="article:tag" content="GameplayFramework">
@@ -73,6 +73,10 @@
     <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
   
 
+
+
+  
+<link rel="stylesheet" href="/css/mermaid-zoom.css">
 
 
 
@@ -218,7 +222,7 @@
       <span class="post-meta mr-2">
         <i class="iconfont icon-chart"></i>
         
-          2.9k 字
+          3.2k 字
         
       </span>
     
@@ -229,7 +233,7 @@
         
         
         
-          33 分钟
+          36 分钟
         
       </span>
     
@@ -315,8 +319,8 @@
 <figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-comment">/*************** LoadMap部分代码 ***************/</span><br><br>	<span class="hljs-comment">// Initialize gameplay for the level.</span><br>	&#123;<br>		<span class="hljs-function">FRegisterComponentContext <span class="hljs-title">Context</span><span class="hljs-params">(WorldContext.World())</span></span>;<br>		WorldContext.<span class="hljs-built_in">World</span>()-&gt;<span class="hljs-built_in">InitializeActorsForPlay</span>(URL, <span class="hljs-literal">true</span>, &amp;Context);<br>		Context.<span class="hljs-built_in">Process</span>();<br>	&#125;<br></code></pre></td></tr></table></figure>
 <p>此方法主要完成以下工作：</p>
 <ol>
-<li>在服务端 &#x2F; Standalone 下调用<code>AuthorityGameMode-&gt;InitGame</code>解析URL参数并为World生成<code>GameSession</code>（Client端不存在<code>GameMode</code>，会跳过此步）</li>
 <li>通过<code>UpdateWorldComponents</code>（底层调用<code>UActorComponent::RegisterComponentWithWorld</code>）向World注册地图中的ActorComponent</li>
+<li>在服务端 &#x2F; Standalone 下调用<code>AuthorityGameMode-&gt;InitGame</code>解析URL参数并为World生成<code>GameSession</code>（Client端不存在<code>GameMode</code>，会跳过此步）</li>
 <li>在循环中为每个Level调用<code>ULevel::RouteActorInitialize</code>初始化其中的Actors，先触发每个Actor的<code>PreInitializeComponents</code>，再依次调用<code>InitializeComponents</code>和<code>PostInitializeComponents</code></li>
 </ol>
 <h3 id="SpawnPlayActor"><a href="#SpawnPlayActor" class="headerlink" title="SpawnPlayActor"></a>SpawnPlayActor</h3><p>经过InitializeActorsForPlay后，地图中的Actor，Component以及GameMode都初始化完毕了，现在需要为玩家生成其Actor。通过调用GameInstance中的所有LocalPlayer的<code>SpawnPlayActor</code>方法。当然，对于作为Dedicated Server的机器，是不存在LocalPlayer的，所以不会生成玩家的Actor。</p>
@@ -324,9 +328,31 @@
 
 <p>最终会为每个LocalPlayer生成一个<code>PlayerController</code>。SpawnPlayActor接口代码如下：</p>
 <figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">ULocalPlayer::SpawnPlayActor</span><span class="hljs-params">(<span class="hljs-type">const</span> FString&amp; URL,FString&amp; OutError, UWorld* InWorld)</span></span><br><span class="hljs-function"></span>&#123;<br>	<span class="hljs-keyword">if</span> (!InWorld-&gt;<span class="hljs-built_in">IsNetMode</span>(NM_Client))<br>	&#123;<br>		<span class="hljs-comment">//...</span><br>		PlayerController = InWorld-&gt;<span class="hljs-built_in">SpawnPlayActor</span>(<span class="hljs-keyword">this</span>, ROLE_SimulatedProxy, PlayerURL, UniqueId, OutError, GEngine-&gt;<span class="hljs-built_in">GetGamePlayers</span>(InWorld).<span class="hljs-built_in">Find</span>(<span class="hljs-keyword">this</span>));<br>	&#125;<br>	<span class="hljs-keyword">else</span><br>	&#123;<br>		<span class="hljs-comment">// Statically bind to the specified player controller</span><br>		UClass* PCClass = PendingLevelPlayerControllerClass;<br>		<span class="hljs-comment">// The PlayerController gets replicated from the client though the engine assumes that every Player always has</span><br>		<span class="hljs-comment">// a valid PlayerController so we spawn a dummy one that is going to be replaced later.</span><br><br>		<span class="hljs-comment">//</span><br>		<span class="hljs-comment">// Look at APlayerController::OnActorChannelOpen + UNetConnection::HandleClientPlayer for the code the</span><br>		<span class="hljs-comment">// replaces this fake player controller with the real replicated one from the server</span><br>		<span class="hljs-comment">//</span><br>		FActorSpawnParameters SpawnInfo;<br>		SpawnInfo.ObjectFlags |= RF_Transient;	<span class="hljs-comment">// We never want to save player controllers into a map</span><br>		PlayerController = InWorld-&gt;<span class="hljs-built_in">SpawnActor</span>&lt;APlayerController&gt;(PCClass, SpawnInfo);<br>		<span class="hljs-type">const</span> int32 PlayerIndex = GEngine-&gt;<span class="hljs-built_in">GetGamePlayers</span>(InWorld).<span class="hljs-built_in">Find</span>(<span class="hljs-keyword">this</span>);<br>		PlayerController-&gt;NetPlayerIndex = PlayerIndex;<br>		PlayerController-&gt;Player = <span class="hljs-keyword">this</span>;<br>	&#125;<br>	<span class="hljs-keyword">return</span> PlayerController != <span class="hljs-literal">NULL</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
-<p>在这里，客户端和服务端生成PlayerController的逻辑是不一样的：在Standalone和ListenServer模式下（DedicatedServer没有LocalPlayer），会直接调用<code>UWorld::SpawnPlayActor</code>生成权威的PlayerController（这里传入<code>ROLE_SimulatedProxy</code>是因为该玩家为本机权威端的LocalPlayer，不需要像远端连接那样作为<code>ROLE_AutonomousProxy</code>跨网同步输入；真正通过网络加入的客户端在后续<code>NMT_Join</code>触发<code>UWorld::SpawnPlayActor</code>时传入的才是<code>ROLE_AutonomousProxy</code>）。对于Client，则通过<code>SpawnActor</code>生成PC，从代码的注释可以看到，UE认为此处生成的是一个临时的PC，后续会用通过网络同步接收服务端复制过来的权威PC替换此临时PC。</p>
+<p>在这里，客户端和服务端生成PlayerController的逻辑是不一样的：在Standalone和ListenServer模式下（DedicatedServer没有LocalPlayer），会直接调用<code>UWorld::SpawnPlayActor</code>生成权威的PlayerController；对于Client，则通过<code>SpawnActor</code>生成PC，从代码的注释可以看到，UE认为此处生成的是一个临时的PC，后续会用通过网络同步接收服务端复制过来的权威PC替换此临时PC。</p>
 <figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-function">APlayerController* <span class="hljs-title">UWorld::SpawnPlayActor</span><span class="hljs-params">(UPlayer* NewPlayer, ENetRole RemoteRole, <span class="hljs-type">const</span> FURL&amp; InURL, <span class="hljs-type">const</span> FUniqueNetIdRepl&amp; UniqueId, FString&amp; Error, uint8 InNetPlayerIndex)</span></span><br><span class="hljs-function"></span>&#123;<br>	<span class="hljs-keyword">if</span> (AGameModeBase* <span class="hljs-type">const</span> GameMode = <span class="hljs-built_in">GetAuthGameMode</span>())<br>	&#123;<br>		<span class="hljs-comment">// Give the GameMode a chance to accept the login</span><br>		APlayerController* <span class="hljs-type">const</span> NewPlayerController = GameMode-&gt;<span class="hljs-built_in">Login</span>(NewPlayer, RemoteRole, *InURL.Portal, Options, UniqueId, Error);<br><br>		<span class="hljs-comment">// Possess the newly-spawned player.</span><br>		NewPlayerController-&gt;NetPlayerIndex = InNetPlayerIndex;<br>		NewPlayerController-&gt;<span class="hljs-built_in">SetRole</span>(ROLE_Authority);<br>		NewPlayerController-&gt;<span class="hljs-built_in">SetReplicates</span>(RemoteRole != ROLE_None);<br>		<span class="hljs-keyword">if</span> (RemoteRole == ROLE_AutonomousProxy)<br>		&#123;<br>			NewPlayerController-&gt;<span class="hljs-built_in">SetAutonomousProxy</span>(<span class="hljs-literal">true</span>);<br>		&#125;<br>		NewPlayerController-&gt;<span class="hljs-built_in">SetPlayer</span>(NewPlayer);<br>		GameMode-&gt;<span class="hljs-built_in">PostLogin</span>(NewPlayerController);<br>		<span class="hljs-keyword">return</span> NewPlayerController;<br>	&#125;<br>&#125;<br></code></pre></td></tr></table></figure>
-<p>继续深入<code>UWorld::SpawnPlayActor</code>可以看到，<code>AGameModeBase::Login</code>生成并返回一个<code>PlayerController</code>。并在生成完成后为其设置其网络Role，LocalPlayer等字段。最终通过<code>AGameModeBase::PostLogin</code>&#x3D;&gt;<code>AGameModeBase::HandleStartingNewPlayer</code>&#x3D;&gt;<code>AGameModeBase::RestartPlayer</code>尝试在出生点为玩家生成一个被其PC拥有（Possess）的Pawn。</p>
+<p>继续深入<code>UWorld::SpawnPlayActor</code>可以看到，服务端为玩家生成 PC、PS、Pawn 的完整链路就在这里完成：</p>
+<ol>
+<li>调用<code>AGameModeBase::Login</code>，使用<code>SpawnActor</code>根据<code>GameMode</code>配置的<code>PlayerControllerClass</code>生成权威<code>PlayerController</code>（<code>LocalRole = ROLE_Authority</code>）；</li>
+<li>PC在<code>PostInitializeComponents</code>阶段会在服务端调用<code>InitPlayerState</code>，按<code>GameMode</code>配置的<code>PlayerStateClass</code>生成对应的<code>PlayerState</code>，生成的PS默认<code>Owner</code>即为该PC；</li>
+<li>设置网络Role与<code>Player</code>关联后，调用<code>AGameModeBase::PostLogin</code> → <code>HandleStartingNewPlayer</code> → <code>RestartPlayer</code>，按<code>DefaultPawnClass</code>在出生点生成Pawn，并在服务端调用PC的<code>Possess</code>接管该Pawn。</li>
+</ol>
+<blockquote>
+<p><strong>注意：</strong></p>
+<ul>
+<li><code>Possess</code> 仅会在拥有权威（<code>HasAuthority</code>）的PC上调用；</li>
+<li>需要在Possess时插入自定义逻辑时，C++中推荐重写<code>OnPossess</code>（蓝图事件为<code>ReceivePossess</code>），不再建议直接重写<code>Possess</code>；</li>
+<li>每个客户端只会收到属于自己的PC，不会收到其他玩家PC的副本。</li>
+</ul>
+</blockquote>
+<p>这里顺便解释一下上面传入的第二个参数 **<code>ENetRole RemoteRole</code>**（它表示“服务端视角下，这个PC在远端对应的网络Role”），在代码中主要控制两件事：</p>
+<ol>
+<li><code>SetReplicates(RemoteRole != ROLE_None)</code>：只要不是<code>ROLE_None</code>，就开启复制标记（PC本身<code>bOnlyRelevantToOwner = true</code>，只对所属连接可见）；</li>
+<li><code>if (RemoteRole == ROLE_AutonomousProxy) SetAutonomousProxy(true)</code>：决定是否赋予远端客户端对该PC的主控代理权（能向服务端发送Server RPC）。<ul>
+<li><strong>本机玩家</strong>（上面<code>ULocalPlayer::SpawnPlayActor</code>里Standalone &#x2F; ListenServer宿主机玩家）：玩家本人就在权威端本机，不存在远端客户端需要接管输入，因此传<code>ROLE_SimulatedProxy</code>，跳过<code>SetAutonomousProxy(true)</code>；</li>
+<li><strong>联机加入的远端客户端</strong>（后文服务端收到<code>NMT_Join</code>调用<code>UWorld::SpawnPlayActor</code>时）：玩家在远端机器上，此时传入的就是<code>ROLE_AutonomousProxy</code>，触发<code>SetAutonomousProxy(true)</code>；等这个权威PC复制到对应客户端后，客户端上该PC的<code>LocalRole</code>就会变成<code>ROLE_AutonomousProxy</code>。</li>
+</ul>
+</li>
+</ol>
 <h3 id="BeginPlay"><a href="#BeginPlay" class="headerlink" title="BeginPlay"></a>BeginPlay</h3><p>终于，引擎为每个LocalPlayer生成了他们在游戏中的逻辑实体PlayerController，以及其控制的在世界中的代表Pawn。剩下要做的就是调用BeginPlay函数，开始游戏逻辑。</p>
 <figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs cpp"><span class="hljs-comment">/*************** LoadMap部分代码 ***************/</span><br><br>	<span class="hljs-keyword">if</span> (GEngine &amp;&amp; GEngine-&gt;XRSystem.<span class="hljs-built_in">IsValid</span>())<br>	&#123;<br>		GEngine-&gt;XRSystem-&gt;<span class="hljs-built_in">OnBeginPlay</span>(WorldContext);<br>	&#125;<br>	WorldContext.<span class="hljs-built_in">World</span>()-&gt;<span class="hljs-built_in">BeginPlay</span>();<br><br></code></pre></td></tr></table></figure>
 <p>服务端 &#x2F; Standalone 下的完整调用链路是：<code>UWorld::BeginPlay()</code> → <code>AWorldSettings::NotifyBeginPlay()</code> → <code>AGameModeBase::StartPlay()</code> → <code>AGameStateBase::HandleBeginPlay()</code> → 遍历世界中的所有Actor调用<code>DispatchBeginPlay()</code>，进而触发其所有Component的<code>BeginPlay</code>。</p>
@@ -340,8 +366,8 @@
 <li>服务端接收<code>NMT_Login</code>，根据客户端在消息中携带的信息用<code>AGameModeBase::PreLoginAsync</code>（默认内部转发至<code>PreLogin</code>）判断是否允许该客户端加入，判断通过后触发<code>UWorld::WelcomePlayer</code>，向客户端发送<code>NMT_Welcome</code>消息。</li>
 <li>客户端接收并记录<code>NMT_Welcome</code>消息中携带的目标地图名称，向服务端发送<code>NMT_Netspeed</code>消息及连接的网络速度。</li>
 </ol>
-<p>至此，客户端认为自己已经成功连接至服务器，将<code>bSuccessfullyConnected</code>标志置为True。接着客户端在引擎Tick中<code>UEngine::TickWorldTravel</code>根据此标志位调用至LoadMap函数加载地图。后面的加载流程就和前面说的一样了。</p>
-<p>在Client加载地图成功后，<code>bLoadedMapSuccessfully</code>标志会置为True，接着客户端将触发<code>UPendingNetGame::TravelCompleted</code>向服务端发送<code>NMT_Join</code>消息，表示客户端已经成功加载地图，请求加入比赛。</p>
+<p>至此，客户端认为自己已经成功连接至服务器，将<code>bSuccessfullyConnected</code>标志置为True。接着客户端在引擎Tick中<code>UEngine::TickWorldTravel</code>根据此标志位调用至LoadMap函数加载地图。这里的加载流程就和前面Server端说的一样了。</p>
+<p>在Client加载地图成功后，<code>bLoadedMapSuccessfully</code>标志会置为True，接着客户端将触发<code>UPendingNetGame::TravelCompleted</code>向服务端发送<code>NMT_Join</code>消息，表示客户端已经成功加载地图，请求加入对局。</p>
 <p>服务端接收<code>NMT_Join</code>，并根据对应的ClientConnection通过<code>UWorld::SpawnPlayActor</code>（此时<code>RemoteRole</code>为<code>ROLE_AutonomousProxy</code>）为该连接生成对应的权威PlayerController和Pawn。生成的权威PlayerController将被复制到所属连接的客户端，并覆盖其原有的于LoadMap中生成的临时PlayerController。</p>
 <pre><code class=" mermaid">sequenceDiagram
     participant C as Client (UPendingNetGame)
@@ -360,7 +386,7 @@
     Note over C: 用权威 PC 替换临时 PC&lt;br/&gt;GameState 复制触发本地 BeginPlay
 </code></pre>
 
-<h2 id="小结：对多人-Gameplay-开发的实际影响"><a href="#小结：对多人-Gameplay-开发的实际影响" class="headerlink" title="小结：对多人 Gameplay 开发的实际影响"></a>小结：对多人 Gameplay 开发的实际影响</h2><p>理清这条链路后，一个直接的工程结论是：**多人项目里不能把依赖 <code>PlayerState</code>、<code>Controller</code> 或网络角色的初始化全塞进 <code>Character::BeginPlay</code>**。在客户端上，Actor 的 <code>BeginPlay</code>、权威 <code>PlayerController</code> 替换、<code>PlayerState</code> 复制到达和 <code>Pawn</code> 复制到达之间并没有严格固定的先后顺序，因此像 GAS 的 <code>InitAbilityActorInfo</code> 这类跨对象绑定，必须分散到 <code>PossessedBy</code>（服务端）以及 <code>OnRep_PlayerState</code> &#x2F; <code>OnRep_Controller</code>（客户端）等状态就绪回调里做幂等兜底。</p>
+<h2 id="小结：对多人项目开发的实际影响"><a href="#小结：对多人项目开发的实际影响" class="headerlink" title="小结：对多人项目开发的实际影响"></a>小结：对多人项目开发的实际影响</h2><p>可以看到，多人网络项目的启动流程还是比较复杂的，由于双端的流程并不一样且客户端依赖服务端的权威数据复制，所以在多人项目里不能把依赖 <code>PlayerState</code>、<code>Controller</code> 或网络角色的初始化全塞进 <code>Character::BeginPlay</code>。在客户端上，Actor 的 <code>BeginPlay</code>、权威 <code>PlayerController</code> 替换、<code>PlayerState</code> 复制到达和 <code>Pawn</code> 复制到达之间并没有严格固定的先后顺序，因此像 GAS 的 <code>InitAbilityActorInfo</code> 这类跨对象绑定，必须分散到 <code>PossessedBy</code>（服务端）以及 <code>OnRep_PlayerState</code> &#x2F; <code>OnRep_Controller</code>（客户端）等状态就绪回调里做兜底逻辑。</p>
 
                 
               </div>
@@ -472,8 +498,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="/2025/04/28/Unreal/UE-Gameplay/" title="UE5学习记录：Gameplay基础与GAS核心机制">
-                        <span class="hidden-mobile">UE5学习记录：Gameplay基础与GAS核心机制</span>
+                      <a href="/2025/04/28/Unreal/UE-Gameplay/" title="UE5 GAS 核心机制学习记录">
+                        <span class="hidden-mobile">UE5 GAS 核心机制学习记录</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>
@@ -754,6 +780,10 @@
   <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" ></script>
 
 
+
+
+  
+<script src="/js/mermaid-zoom.js"></script>
 
 
 
