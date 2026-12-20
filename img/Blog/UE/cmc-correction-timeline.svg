@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 950" width="920" height="950" role="img" aria-label="纠错期间已发出移动包的同步恢复时序图">
+  <defs>
+    <style>
+      .font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+      .title-badge { font-size: 12px; font-weight: 600; fill: #475569; }
+      .actor-title { font-size: 13.5px; font-weight: 700; fill: #0F172A; }
+      .actor-sub { font-size: 11px; fill: #64748B; }
+      .card-title { font-size: 12px; font-weight: 700; }
+      .card-body { font-size: 11.5px; fill: #334155; }
+      .card-muted { font-size: 11px; fill: #64748B; }
+      .arrow-label { font-size: 11px; font-weight: 600; }
+      .legend-text { font-size: 11.5px; fill: #475569; }
+    </style>
+
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#94A3B8"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect x="0" y="0" width="920" height="950" rx="10" fill="#FFFFFF"/>
+
+  <!-- Top parameter pill -->
+  <rect x="275" y="10" width="370" height="26" rx="13" fill="#F1F5F9" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="460" y="27" text-anchor="middle" class="font-sans title-badge">单向延迟 50ms（RTT 100ms） · 客户端每 40ms 发送一次移动包</text>
+
+  <!-- Actor Header Boxes -->
+  <rect x="215" y="44" width="210" height="44" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="320" y="63" text-anchor="middle" class="font-sans actor-title">Owning Client</text>
+  <text x="320" y="80" text-anchor="middle" class="font-sans actor-sub">本地预测 + SavedMove 队列</text>
+
+  <rect x="495" y="44" width="210" height="44" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="600" y="63" text-anchor="middle" class="font-sans actor-title">Dedicated Server</text>
+  <text x="600" y="80" text-anchor="middle" class="font-sans actor-sub">权威模拟 + 误差校验</text>
+
+  <!-- Lifelines (with subtle vertical time direction) -->
+  <line x1="320" y1="88" x2="320" y2="898" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-axis)"/>
+  <line x1="600" y1="88" x2="600" y2="898" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-axis)"/>
+  <text x="320" y="914" text-anchor="middle" class="font-sans card-muted">时间 (ms)</text>
+  <text x="600" y="914" text-anchor="middle" class="font-sans card-muted">时间 (ms)</text>
+
+  <!-- ========================================================= -->
+  <!-- Slanted Network Transmission Arrows (50ms => dy = 170px)  -->
+  <!-- ========================================================= -->
+
+  <!-- 1. ServerMove 1: C(0ms, y=115) -> S(50ms, y=285) -->
+  <line x1="327" y1="119" x2="592" y2="280" stroke="#D97706" stroke-width="2" marker-end="url(#arrow-amber)"/>
+  <g transform="translate(454, 197) rotate(31.26)">
+    <rect x="-76" y="-21" width="152" height="18" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+    <text x="0" y="-8" text-anchor="middle" class="font-sans arrow-label" fill="#B45309">ServerMove 1 (旧轨迹 · 50ms)</text>
+  </g>
+
+  <!-- 2. ServerMove 2: C(40ms, y=251) -> S(90ms, y=421) -->
+  <line x1="327" y1="255" x2="592" y2="416" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="6 3" marker-end="url(#arrow-amber)"/>
+  <g transform="translate(404, 302) rotate(31.26)">
+    <rect x="-62" y="-21" width="124" height="18" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+    <text x="0" y="-8" text-anchor="middle" class="font-sans arrow-label" fill="#B45309">ServerMove 2 (旧轨迹)</text>
+  </g>
+
+  <!-- 3. ServerMove 3: C(80ms, y=387) -> S(130ms, y=557) -->
+  <line x1="327" y1="391" x2="592" y2="552" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="6 3" marker-end="url(#arrow-amber)"/>
+  <g transform="translate(494, 492) rotate(31.26)">
+    <rect x="-62" y="-21" width="124" height="18" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+    <text x="0" y="-8" text-anchor="middle" class="font-sans arrow-label" fill="#B45309">ServerMove 3 (旧轨迹)</text>
+  </g>
+
+  <!-- 4. MoveResponse 1 (Correction): S(50ms, y=285) -> C(100ms, y=455) -->
+  <line x1="593" y1="289" x2="328" y2="450" stroke="#DC2626" stroke-width="2.4" marker-end="url(#arrow-red)"/>
+  <g transform="translate(434, 386) rotate(-31.26)">
+    <rect x="-64" y="-11" width="128" height="20" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+    <text x="0" y="3" text-anchor="middle" class="font-sans arrow-label" fill="#B91C1C">MoveResponse 1 (纠错)</text>
+  </g>
+
+  <!-- 5. ServerMove 4 (Aligned): C(120ms, y=523) -> S(170ms, y=693) -->
+  <line x1="327" y1="527" x2="592" y2="688" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <g transform="translate(404, 574) rotate(31.26)">
+    <rect x="-68" y="-21" width="136" height="18" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+    <text x="0" y="-8" text-anchor="middle" class="font-sans arrow-label" fill="#047857">ServerMove 4 (已对齐新坐标)</text>
+  </g>
+
+  <!-- 6. Optional MoveResponse 3: S(130ms, y=557) -> C(180ms, y=727) -->
+  <line x1="593" y1="561" x2="328" y2="722" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arrow-slate)"/>
+  <g transform="translate(406, 675) rotate(-31.26)">
+    <rect x="-66" y="4" width="132" height="18" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+    <text x="0" y="17" text-anchor="middle" class="font-sans arrow-label" fill="#64748B">(可选) MoveResponse 3</text>
+  </g>
+
+  <!-- 7. GoodMove ACK: S(170ms, y=693) -> C(220ms, y=863) -->
+  <line x1="593" y1="697" x2="328" y2="858" stroke="#059669" stroke-width="2" stroke-dasharray="6 3" marker-end="url(#arrow-green)"/>
+  <g transform="translate(460, 778) rotate(-31.26)">
+    <rect x="-68" y="-21" width="136" height="18" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
+    <text x="0" y="-8" text-anchor="middle" class="font-sans arrow-label" fill="#047857">GoodMove 确认 (恢复同步)</text>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- Left Column: Owning Client Event Cards                    -->
+  <!-- ========================================================= -->
+
+  <!-- T=0ms (y=115) -->
+  <line x1="290" y1="115" x2="315" y2="115" stroke="#D97706" stroke-width="1.5"/>
+  <circle cx="320" cy="115" r="4.5" fill="#D97706" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="18" y="88" width="272" height="58" rx="6" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.2"/>
+  <text x="30" y="107" class="font-sans card-title" fill="#B45309">T=0ms · 执行 Move 1</text>
+  <text x="30" y="124" class="font-sans card-body">本地预测出现偏差，存入 SavedMove</text>
+  <text x="30" y="140" class="font-sans card-muted">向服务端发送 ServerMove 1</text>
+
+  <!-- T=40ms (y=251) -->
+  <line x1="290" y1="251" x2="315" y2="251" stroke="#F59E0B" stroke-width="1.5"/>
+  <circle cx="320" cy="251" r="4.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="18" y="228" width="272" height="46" rx="6" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.2"/>
+  <text x="30" y="247" class="font-sans card-title" fill="#B45309">T=40ms · 执行 Move 2</text>
+  <text x="30" y="264" class="font-sans card-body">尚未收到纠错，沿旧轨迹继续模拟并发送</text>
+
+  <!-- T=80ms (y=387) -->
+  <line x1="290" y1="387" x2="315" y2="387" stroke="#F59E0B" stroke-width="1.5"/>
+  <circle cx="320" cy="387" r="4.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="18" y="352" width="272" height="46" rx="6" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.2"/>
+  <text x="30" y="371" class="font-sans card-title" fill="#B45309">T=80ms · 执行 Move 3</text>
+  <text x="30" y="388" class="font-sans card-body">尚未收到纠错，沿旧轨迹继续模拟并发送</text>
+
+  <!-- T=100ms (y=455) Highlight Correction & Replay Card -->
+  <line x1="290" y1="455" x2="315" y2="455" stroke="#2563EB" stroke-width="2"/>
+  <circle cx="320" cy="455" r="5.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="18" y="412" width="272" height="86" rx="6" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.6"/>
+  <text x="30" y="431" class="font-sans card-title" fill="#1D4ED8">T=100ms · 收到纠错并立即重放</text>
+  <text x="30" y="450" class="font-sans card-body">1) 回退到 Move 1 的权威位置与移动状态</text>
+  <text x="30" y="468" class="font-sans card-body">2) 顺序重放本地 SavedMove 2、3</text>
+  <text x="30" y="486" class="font-sans card-title" fill="#1D4ED8">→ 角色当场对齐到正确轨迹</text>
+
+  <!-- T=120ms (y=523) -->
+  <line x1="290" y1="523" x2="315" y2="523" stroke="#059669" stroke-width="1.5"/>
+  <circle cx="320" cy="523" r="4.5" fill="#059669" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="18" y="512" width="272" height="48" rx="6" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="30" y="532" class="font-sans card-title" fill="#047857">T=120ms · 执行 Move 4</text>
+  <text x="30" y="549" class="font-sans card-body">基于纠正后的新轨迹模拟并上报坐标</text>
+
+  <!-- T=180ms (y=727) Optional Correction Receipt -->
+  <line x1="290" y1="727" x2="315" y2="727" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="3 2"/>
+  <circle cx="320" cy="727" r="4.2" fill="#94A3B8" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="18" y="696" width="272" height="62" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="30" y="715" class="font-sans card-title" fill="#475569">T=180ms · 若收到可选纠错包</text>
+  <text x="30" y="732" class="font-sans card-body">用同一套逻辑再次重放，位置差为 0</text>
+  <text x="30" y="749" class="font-sans card-muted">屏幕上不会出现二次回弹拉扯</text>
+
+  <!-- T=220ms (y=863) -->
+  <line x1="290" y1="863" x2="315" y2="863" stroke="#059669" stroke-width="1.5"/>
+  <circle cx="320" cy="863" r="4.5" fill="#059669" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="18" y="840" width="272" height="46" rx="6" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+  <text x="30" y="859" class="font-sans card-title" fill="#047857">T=220ms · 收到 GoodMove 确认</text>
+  <text x="30" y="876" class="font-sans card-body">双端轨迹重新对齐，恢复正常同步</text>
+
+  <!-- ========================================================= -->
+  <!-- Right Column: Dedicated Server Event Cards                -->
+  <!-- ========================================================= -->
+
+  <!-- T=50ms (y=285) -->
+  <line x1="605" y1="285" x2="630" y2="285" stroke="#DC2626" stroke-width="1.8"/>
+  <circle cx="600" cy="285" r="5" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="630" y="248" width="272" height="74" rx="6" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.4"/>
+  <text x="642" y="268" class="font-sans card-title" fill="#B91C1C">T=50ms · 收到 ServerMove 1</text>
+  <text x="642" y="286" class="font-sans card-body">权威模拟发现位置或滑铲状态不一致</text>
+  <text x="642" y="304" class="font-sans card-body">写入权威位置与自定义状态，下发纠错包</text>
+
+  <!-- T=90ms (y=421) -->
+  <line x1="605" y1="421" x2="630" y2="421" stroke="#64748B" stroke-width="1.4"/>
+  <circle cx="600" cy="421" r="4.5" fill="#64748B" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="630" y="384" width="272" height="74" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="642" y="404" class="font-sans card-title" fill="#334155">T=90ms · 收到旧轨迹 Move 2</text>
+  <text x="642" y="422" class="font-sans card-body">在权威状态上继续推进第 2 步模拟</text>
+  <text x="642" y="440" class="font-sans card-muted">受纠错最小间隔节流，不重复下发纠错</text>
+
+  <!-- T=130ms (y=557) -->
+  <line x1="605" y1="557" x2="630" y2="557" stroke="#64748B" stroke-width="1.4"/>
+  <circle cx="600" cy="557" r="4.5" fill="#64748B" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="630" y="516" width="272" height="82" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="642" y="536" class="font-sans card-title" fill="#334155">T=130ms · 收到旧轨迹 Move 3</text>
+  <text x="642" y="554" class="font-sans card-body">继续推进权威模拟（若节流窗口已过</text>
+  <text x="642" y="571" class="font-sans card-body">可再下发纠错，但其权威终点已与</text>
+  <text x="642" y="588" class="font-sans card-body">客户端 T=100ms 重放轨迹重合）</text>
+
+  <!-- T=170ms (y=693) -->
+  <line x1="605" y1="693" x2="630" y2="693" stroke="#059669" stroke-width="1.8"/>
+  <circle cx="600" cy="693" r="5" fill="#059669" stroke="#FFFFFF" stroke-width="1.5"/>
+  <rect x="630" y="660" width="272" height="66" rx="6" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.4"/>
+  <text x="642" y="680" class="font-sans card-title" fill="#047857">T=170ms · 收到 ServerMove 4</text>
+  <text x="642" y="698" class="font-sans card-body">上报预测坐标与权威模拟完全一致</text>
+  <text x="642" y="715" class="font-sans card-title" fill="#047857">→ 下发 GoodMove 确认</text>
+
+  <!-- Bottom Legend Bar -->
+  <line x1="40" y1="922" x2="880" y2="922" stroke="#E2E8F0" stroke-width="1"/>
+  <g transform="translate(88, 938)">
+    <line x1="0" y1="-4" x2="22" y2="-4" stroke="#D97706" stroke-width="2"/>
+    <text x="28" y="0" class="font-sans legend-text">纠错前发出的旧轨迹包</text>
+
+    <line x1="184" y1="-4" x2="206" y2="-4" stroke="#DC2626" stroke-width="2.4"/>
+    <text x="212" y="0" class="font-sans legend-text">服务端权威纠错包</text>
+
+    <line x1="344" y1="-4" x2="366" y2="-4" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <text x="372" y="0" class="font-sans legend-text">可选重复纠错（误差为 0）</text>
+
+    <line x1="546" y1="-4" x2="568" y2="-4" stroke="#059669" stroke-width="2.2"/>
+    <text x="574" y="0" class="font-sans legend-text">已对齐新轨迹 / GoodMove</text>
+  </g>
+</svg>
