@@ -1,130 +1,145 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="580" viewBox="0 0 1140 580">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" width="920" height="470" role="img" aria-label="空仓换弹的恢复播放位置与阶段结算时间轴">
   <defs>
     <style>
-      text { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; fill: #1f2937; }
-      .title { font-size: 23px; font-weight: 700; }
-      .label { font-size: 17px; font-weight: 700; }
-      .body { font-size: 15px; }
-      .small { font-size: 13.5px; fill: #64748b; }
-      .code { font-family: Consolas, 'Courier New', monospace; font-size: 14.5px; }
-      .blue { fill: #1d4ed8; }
-      .amber { fill: #c2410c; }
-      .guide { stroke: #e2e8f0; stroke-width: 1.3; stroke-dasharray: 4 5; }
-      .range { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.5; }
-      .tail { fill: #f0fdfa; stroke: #5eead4; stroke-width: 1.5; }
-      .skip { stroke: #cbd5e1; stroke-width: 2.2; stroke-dasharray: 6 5; }
-      .commit { fill: #d97706; stroke: #ffffff; stroke-width: 2; }
+      .font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+      .title { font-size: 16px; font-weight: 700; fill: #0F172A; }
+      .legend { font-size: 11.5px; fill: #475569; }
+      .node-title-amber { font-size: 12px; font-weight: 700; fill: #B45309; }
+      .node-sub-amber { font-size: 11px; fill: #D97706; }
+      .node-title-blue { font-size: 12px; font-weight: 700; fill: #1D4ED8; }
+      .node-sub-blue { font-size: 11px; fill: #2563EB; }
+      .node-title-slate { font-size: 12px; font-weight: 600; fill: #475569; }
+      .node-sub-slate { font-size: 11px; fill: #64748B; }
+      .track-title { font-size: 13px; font-weight: 700; fill: #0F172A; }
+      .track-sub { font-size: 11px; fill: #64748B; }
+      .stage-label { font-size: 11.5px; font-weight: 600; fill: #334155; }
+      .skip-note { font-size: 11px; fill: #64748B; }
     </style>
-    <marker id="axis-arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-      <path d="M0,0 L8,4 L0,8 Z" fill="#94a3b8"/>
+
+    <marker id="axis-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#94A3B8"/>
     </marker>
   </defs>
 
-  <rect width="1140" height="580" rx="12" fill="#ffffff"/>
-  <rect x="1" y="1" width="1138" height="578" rx="11" fill="none" stroke="#e5e7eb" stroke-width="1.5"/>
+  <!-- Canvas background -->
+  <rect x="0" y="0" width="920" height="470" rx="10" fill="#FFFFFF"/>
 
-  <text x="36" y="46" class="title">空仓换弹 Montage 轨道：播放入口与业务提交点解耦</text>
+  <!-- Header Title -->
+  <text x="28" y="34" class="font-sans title">空仓换弹时间轴：恢复播放位置与服务端结算时刻分离</text>
 
-  <!-- Legend -->
-  <circle cx="46" cy="82" r="6" fill="#2563eb"/>
-  <text x="60" y="87" class="small">播放入口 Section</text>
-  <path d="M210,76 L217,82 L210,88 L203,82 Z" fill="#d97706"/>
-  <text x="226" y="87" class="small">服务端提交点 Section</text>
-  <rect x="404" y="76" width="28" height="12" rx="3" class="range"/>
-  <text x="440" y="87" class="small">换弹执行区间</text>
-  <rect x="562" y="76" width="28" height="12" rx="3" class="tail"/>
-  <text x="598" y="87" class="small">收尾锁区间（保持 Reloading）</text>
-  <line x1="820" y1="82" x2="854" y2="82" class="skip"/>
-  <text x="862" y="87" class="small">续换时跳过</text>
+  <!-- Legend Row -->
+  <g transform="translate(28, 60)">
+    <circle cx="6" cy="-4" r="4.5" fill="#2563EB"/>
+    <text x="16" y="0" class="font-sans legend">Montage 恢复位置 Section</text>
 
-  <!-- Commit labels above axis -->
-  <g text-anchor="middle">
-    <text x="360" y="132" class="label amber">拆匣提交</text>
-    <text x="360" y="153" class="code amber">MagRemoved</text>
-    <text x="670" y="132" class="label amber">插匣提交</text>
-    <text x="670" y="153" class="code amber">MagInserted</text>
-    <text x="955" y="132" class="label amber">拉栓装填</text>
-    <text x="955" y="153" class="code amber">Chambered</text>
-    <text x="1085" y="148" class="body">动画结束</text>
+    <polygon points="184,-9 189,-4 184,1 179,-4" fill="#D97706"/>
+    <text x="196" y="0" class="font-sans legend">服务端按总时长比例换算的结算时刻</text>
+
+    <rect x="424" y="-10" width="22" height="12" rx="3" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.2"/>
+    <text x="452" y="0" class="font-sans legend">换弹执行区间</text>
+
+    <rect x="542" y="-10" width="22" height="12" rx="3" fill="#ECFDF5" stroke="#34D399" stroke-width="1.2"/>
+    <text x="570" y="0" class="font-sans legend">收尾区间（保持换弹状态 Tag）</text>
+
+    <line x1="744" y1="-4" x2="768" y2="-4" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="774" y="0" class="font-sans legend">恢复换弹时跳过</text>
   </g>
 
-  <!-- Main timeline axis -->
-  <line x1="210" y1="184" x2="1108" y2="184" stroke="#94a3b8" stroke-width="2.2" marker-end="url(#axis-arr)"/>
-  <g stroke="#d97706" stroke-width="1.5">
-    <line x1="360" y1="160" x2="360" y2="176"/>
-    <line x1="670" y1="160" x2="670" y2="176"/>
-    <line x1="955" y1="160" x2="955" y2="176"/>
-  </g>
-  <g class="commit">
-    <path d="M360,176 L368,184 L360,192 L352,184 Z"/>
-    <path d="M670,176 L678,184 L670,192 L662,184 Z"/>
-    <path d="M955,176 L963,184 L955,192 L947,184 Z"/>
-  </g>
-  <g fill="#2563eb" stroke="#ffffff" stroke-width="2">
-    <circle cx="220" cy="184" r="7"/>
-    <circle cx="515" cy="184" r="7"/>
-    <circle cx="812" cy="184" r="7"/>
-  </g>
-  <line x1="1085" y1="170" x2="1085" y2="198" stroke="#64748b" stroke-width="2"/>
-
-  <!-- Start section labels below axis -->
-  <g text-anchor="middle">
-    <text x="220" y="218" class="body blue">完整入口</text>
-    <text x="220" y="238" class="code blue">Start</text>
-    <text x="515" y="218" class="body blue">插匣恢复入口</text>
-    <text x="515" y="238" class="code blue">ResumeInsert</text>
-    <text x="812" y="218" class="body blue">拉栓恢复入口</text>
-    <text x="812" y="238" class="code blue">ResumeChamber</text>
+  <!-- Vertical Guide Lines (f = 0, 13, 33, 53, 62, 77, 93 => x = 165 + f * 7.5) -->
+  <g stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4 4">
+    <line x1="165" y1="204" x2="165" y2="444"/>
+    <line x1="262.5" y1="204" x2="262.5" y2="444"/>
+    <line x1="412.5" y1="204" x2="412.5" y2="444"/>
+    <line x1="562.5" y1="204" x2="562.5" y2="444"/>
+    <line x1="630" y1="204" x2="630" y2="444"/>
+    <line x1="742.5" y1="204" x2="742.5" y2="444"/>
+    <line x1="862.5" y1="204" x2="862.5" y2="444"/>
   </g>
 
-  <!-- Vertical guides -->
-  <g class="guide">
-    <line x1="220" y1="254" x2="220" y2="538"/>
-    <line x1="360" y1="254" x2="360" y2="538"/>
-    <line x1="515" y1="254" x2="515" y2="538"/>
-    <line x1="670" y1="254" x2="670" y2="538"/>
-    <line x1="812" y1="254" x2="812" y2="538"/>
-    <line x1="955" y1="254" x2="955" y2="538"/>
-    <line x1="1085" y1="254" x2="1085" y2="538"/>
-  </g>
+  <!-- Main Timeline Axis -->
+  <line x1="165" y1="146" x2="892" y2="146" stroke="#94A3B8" stroke-width="2" marker-end="url(#axis-arrow)"/>
 
-  <!-- Row 1: Full reload -->
-  <text x="36" y="302" class="label">完整换弹</text>
-  <text x="36" y="324" class="small">从 Start 起播</text>
-  <rect x="220" y="288" width="735" height="28" rx="5" class="range"/>
-  <rect x="955" y="288" width="130" height="28" rx="5" class="tail"/>
-  <circle cx="220" cy="302" r="6" fill="#2563eb"/>
-  <g class="commit">
-    <path d="M360,293 L369,302 L360,311 L351,302 Z"/>
-    <path d="M670,293 L679,302 L670,311 L661,302 Z"/>
-    <path d="M955,293 L964,302 L955,311 L946,302 Z"/>
-  </g>
-  <text x="36" y="356" class="small">权威 Stage</text>
-  <g text-anchor="middle" class="code" fill="#475569">
-    <text x="290" y="356">RemovingMag</text>
-    <text x="515" y="356">InsertingMag</text>
-    <text x="812" y="356">Chambering</text>
-    <text x="1020" y="356" fill="#0f766e">Ready(收尾)</text>
-  </g>
+  <!-- Top Nodes: Server Commit Timestamps (Amber Diamonds) -->
+  <!-- Remove Mag Commit -->
+  <line x1="262.5" y1="122" x2="262.5" y2="140" stroke="#D97706" stroke-width="1.3"/>
+  <text x="262.5" y="114" text-anchor="middle" class="font-sans node-title-amber">拆匣结算</text>
+  <polygon points="262.5,140 268.5,146 262.5,152 256.5,146" fill="#D97706"/>
 
-  <!-- Row 2: Resume Insert -->
-  <text x="36" y="424" class="label">插匣续换</text>
-  <text x="36" y="446" class="small">跳过拆匣/扔匣动作</text>
-  <line x1="220" y1="424" x2="515" y2="424" class="skip"/>
-  <rect x="515" y="410" width="440" height="28" rx="5" class="range"/>
-  <rect x="955" y="410" width="130" height="28" rx="5" class="tail"/>
-  <circle cx="515" cy="424" r="6" fill="#2563eb"/>
-  <g class="commit">
-    <path d="M670,415 L679,424 L670,433 L661,424 Z"/>
-    <path d="M955,415 L964,424 L955,433 L946,424 Z"/>
-  </g>
+  <!-- Insert Mag Commit -->
+  <line x1="562.5" y1="122" x2="562.5" y2="140" stroke="#D97706" stroke-width="1.3"/>
+  <text x="562.5" y="114" text-anchor="middle" class="font-sans node-title-amber">插匣结算</text>
+  <polygon points="562.5,140 568.5,146 562.5,152 556.5,146" fill="#D97706"/>
 
-  <!-- Row 3: Resume Chamber -->
-  <text x="36" y="512" class="label">拉栓续换</text>
-  <text x="36" y="534" class="small">只剩拉栓与收尾</text>
-  <line x1="220" y1="512" x2="812" y2="512" class="skip"/>
-  <rect x="812" y="498" width="143" height="28" rx="5" class="range"/>
-  <rect x="955" y="498" width="130" height="28" rx="5" class="tail"/>
-  <circle cx="812" cy="512" r="6" fill="#2563eb"/>
-  <path d="M955,503 L964,512 L955,521 L946,512 Z" class="commit"/>
+  <!-- Chamber Commit -->
+  <line x1="742.5" y1="122" x2="742.5" y2="140" stroke="#D97706" stroke-width="1.3"/>
+  <text x="742.5" y="114" text-anchor="middle" class="font-sans node-title-amber">拉栓装填</text>
+  <polygon points="742.5,140 748.5,146 742.5,152 736.5,146" fill="#D97706"/>
+
+  <!-- End Tick -->
+  <line x1="862.5" y1="134" x2="862.5" y2="158" stroke="#64748B" stroke-width="2"/>
+  <text x="862.5" y="114" text-anchor="middle" class="font-sans node-title-slate">动画结束</text>
+
+  <!-- Bottom Nodes: Montage Resume Entry Sections (Blue Dots) -->
+  <circle cx="165" cy="146" r="5" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="165" y="172" text-anchor="middle" class="font-sans node-title-blue">完整起点</text>
+  <text x="165" y="188" text-anchor="middle" class="font-sans node-sub-blue">Start</text>
+
+  <circle cx="412.5" cy="146" r="5" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="412.5" y="172" text-anchor="middle" class="font-sans node-title-blue">插匣恢复位置</text>
+  <text x="412.5" y="188" text-anchor="middle" class="font-sans node-sub-blue">ResumeInsert</text>
+
+  <circle cx="630" cy="146" r="5" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="630" y="172" text-anchor="middle" class="font-sans node-title-blue">拉栓恢复位置</text>
+  <text x="630" y="188" text-anchor="middle" class="font-sans node-sub-blue">ResumeChamber</text>
+
+  <!-- ========================================================= -->
+  <!-- Track 1: Full Empty Reload (0 -> 93)                      -->
+  <!-- ========================================================= -->
+  <text x="28" y="238" class="font-sans track-title">完整空仓换弹</text>
+  <text x="28" y="255" class="font-sans track-sub">从 Start 开始播放</text>
+
+  <rect x="165" y="228" width="577.5" height="24" rx="5" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.4"/>
+  <rect x="742.5" y="228" width="120" height="24" rx="5" fill="#ECFDF5" stroke="#34D399" stroke-width="1.4"/>
+
+  <circle cx="165" cy="240" r="5" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.5"/>
+  <polygon points="262.5,234 268.5,240 262.5,246 256.5,240" fill="#D97706"/>
+  <polygon points="562.5,234 568.5,240 562.5,246 556.5,240" fill="#D97706"/>
+  <polygon points="742.5,234 748.5,240 742.5,246 736.5,240" fill="#D97706"/>
+
+  <!-- Stage labels under Track 1 -->
+  <text x="213.75" y="274" text-anchor="middle" class="font-sans stage-label">RemovingMag</text>
+  <text x="412.5" y="274" text-anchor="middle" class="font-sans stage-label">InsertingMag</text>
+  <text x="652.5" y="274" text-anchor="middle" class="font-sans stage-label">Chambering</text>
+  <text x="802.5" y="274" text-anchor="middle" class="font-sans stage-label" fill="#047857">Ready（收尾）</text>
+
+  <!-- ========================================================= -->
+  <!-- Track 2: Resume at InsertingMag (33 -> 93)                -->
+  <!-- ========================================================= -->
+  <text x="28" y="330" class="font-sans track-title">插匣阶段恢复</text>
+  <text x="28" y="347" class="font-sans track-sub">跳过拆匣与掏弹匣过渡</text>
+
+  <line x1="165" y1="332" x2="408" y2="332" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="412.5" y="320" width="330" height="24" rx="5" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.4"/>
+  <rect x="742.5" y="320" width="120" height="24" rx="5" fill="#ECFDF5" stroke="#34D399" stroke-width="1.4"/>
+
+  <circle cx="412.5" cy="332" r="5" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.5"/>
+  <polygon points="562.5,326 568.5,332 562.5,338 556.5,332" fill="#D97706"/>
+  <polygon points="742.5,326 748.5,332 742.5,338 736.5,332" fill="#D97706"/>
+
+  <text x="288.75" y="356" text-anchor="middle" class="font-sans skip-note">跳过拆匣与掏弹匣过渡</text>
+
+  <!-- ========================================================= -->
+  <!-- Track 3: Resume at Chambering (62 -> 93)                  -->
+  <!-- ========================================================= -->
+  <text x="28" y="410" class="font-sans track-title">拉栓阶段恢复</text>
+  <text x="28" y="427" class="font-sans track-sub">只补拉栓与收尾动作</text>
+
+  <line x1="165" y1="412" x2="625" y2="412" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="630" y="400" width="112.5" height="24" rx="5" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.4"/>
+  <rect x="742.5" y="400" width="120" height="24" rx="5" fill="#ECFDF5" stroke="#34D399" stroke-width="1.4"/>
+
+  <circle cx="630" cy="412" r="5" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.5"/>
+  <polygon points="742.5,406 748.5,412 742.5,418 736.5,412" fill="#D97706"/>
+
+  <text x="397.5" y="436" text-anchor="middle" class="font-sans skip-note">跳过拆匣与插匣阶段</text>
 </svg>

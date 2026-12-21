@@ -1,96 +1,134 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="740" viewBox="0 0 1160 740">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 554" width="920" height="554" role="img" aria-label="预测激活被拒绝后的回滚与退避重试流程">
   <defs>
     <style>
-      text { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; fill: #1f2937; }
-      .title { font-size: 23px; font-weight: 700; }
-      .col-hd { font-size: 17px; font-weight: 700; }
-      .body { font-size: 15px; }
-      .small { font-size: 13.5px; fill: #64748b; }
-      .mono { font-family: Consolas, 'Courier New', monospace; font-size: 14.5px; font-weight: 700; }
-      .life { stroke: #cbd5e1; stroke-width: 1.8; stroke-dasharray: 6 5; }
+      .font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+      .title { font-size: 16px; font-weight: 700; fill: #0F172A; }
+      .col-header { font-size: 13px; font-weight: 700; fill: #0F172A; }
+      .col-sub { font-size: 11px; fill: #64748B; }
+      .state-pill { font-size: 12px; font-weight: 700; }
+      .card-title { font-size: 12px; font-weight: 700; fill: #0F172A; }
+      .card-body { font-size: 11.5px; fill: #334155; }
+      .card-muted { font-size: 11px; fill: #64748B; }
+      .rpc-label { font-size: 11px; font-weight: 600; }
     </style>
-    <marker id="arr-b" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#2563eb"/></marker>
-    <marker id="arr-r" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#dc2626"/></marker>
-    <marker id="arr-g" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#16a34a"/></marker>
-    <marker id="arr-gray" markerWidth="8" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#94a3b8"/></marker>
+
+    <marker id="rpc-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="rpc-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="rpc-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="state-down" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#94A3B8"/>
+    </marker>
   </defs>
 
-  <rect width="1160" height="740" rx="12" fill="#ffffff"/>
-  <rect x="1" y="1" width="1158" height="738" rx="11" fill="none" stroke="#e5e7eb" stroke-width="1.5"/>
+  <!-- Canvas background -->
+  <rect x="0" y="0" width="920" height="554" rx="10" fill="#FFFFFF"/>
 
-  <text x="36" y="46" class="title">自动续换：预测激活被拒绝后的状态回滚与退避重试</text>
+  <!-- Title -->
+  <text x="28" y="34" class="font-sans title">切回武器自动继续换弹：预测激活被拒后的回滚与退避重试</text>
 
-  <!-- Column headers -->
-  <text x="131" y="98" text-anchor="middle" class="col-hd" fill="#475569">自动续换会话状态</text>
+  <!-- Column Headers -->
+  <text x="91" y="74" text-anchor="middle" class="font-sans col-header">自动重试状态</text>
 
-  <rect x="295" y="70" width="250" height="50" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
-  <text x="420" y="101" text-anchor="middle" class="col-hd" fill="#1e40af">Owning Client（射手）</text>
+  <rect x="206" y="50" width="200" height="42" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.4"/>
+  <text x="306" y="68" text-anchor="middle" class="font-sans col-header">Owning Client</text>
+  <text x="306" y="84" text-anchor="middle" class="font-sans col-sub">主控客户端（本地预测）</text>
 
-  <rect x="855" y="70" width="250" height="50" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="980" y="101" text-anchor="middle" class="col-hd" fill="#0f172a">Dedicated Server（权威）</text>
+  <rect x="678" y="50" width="200" height="42" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="778" y="68" text-anchor="middle" class="font-sans col-header">Dedicated Server</text>
+  <text x="778" y="84" text-anchor="middle" class="font-sans col-sub">权威服务端</text>
 
   <!-- Lifelines -->
-  <line x1="420" y1="120" x2="420" y2="708" class="life"/>
-  <line x1="980" y1="120" x2="980" y2="708" class="life"/>
+  <line x1="306" y1="92" x2="306" y2="534" stroke="#CBD5E1" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <line x1="778" y1="92" x2="778" y2="534" stroke="#CBD5E1" stroke-width="1.8" stroke-dasharray="5 4"/>
 
-  <!-- Attempt 1 -->
-  <line x1="420" y1="164" x2="972" y2="164" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-b)"/>
-  <text x="700" y="152" text-anchor="middle" class="body" fill="#1d4ed8">Attempt 1 · ServerTryActivateAbility（Key 451）</text>
+  <!-- Left State Track Arrows -->
+  <line x1="91" y1="146" x2="91" y2="282" stroke="#94A3B8" stroke-width="1.8" marker-end="url(#state-down)"/>
+  <line x1="91" y1="320" x2="91" y2="352" stroke="#94A3B8" stroke-width="1.8" marker-end="url(#state-down)"/>
+  <line x1="91" y1="390" x2="91" y2="472" stroke="#94A3B8" stroke-width="1.8" marker-end="url(#state-down)"/>
 
-  <rect x="36" y="182" width="190" height="44" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
-  <text x="131" y="209" text-anchor="middle" class="mono" fill="#1d4ed8">AwaitingServer</text>
+  <!-- ========================================================= -->
+  <!-- Step 1: Attempt 1 (Predicting)                            -->
+  <!-- ========================================================= -->
+  <rect x="22" y="112" width="138" height="34" rx="7" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3"/>
+  <text x="91" y="133" text-anchor="middle" class="font-sans state-pill" fill="#1D4ED8">AwaitingServer</text>
 
-  <rect x="282" y="182" width="276" height="44" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
-  <text x="420" y="209" text-anchor="middle" class="body">本地抢跑播预测动画 + 记 Pending</text>
+  <rect x="188" y="106" width="236" height="46" rx="7" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.3"/>
+  <text x="306" y="125" text-anchor="middle" class="font-sans card-title" fill="#1D4ED8">Attempt 1：本地预测播放动画</text>
+  <text x="306" y="143" text-anchor="middle" class="font-sans card-body">记录待确认的 PredictionKey 451</text>
 
-  <rect x="875" y="208" width="210" height="38" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
-  <text x="980" y="232" text-anchor="middle" class="body" fill="#b91c1c">权威校验不通过 → 拒绝</text>
+  <!-- RPC 1: Client -> Server (424,126) -> (660,152) -->
+  <line x1="424" y1="126" x2="656" y2="152" stroke="#2563EB" stroke-width="2" marker-end="url(#rpc-blue)"/>
+  <g transform="translate(542, 134) rotate(6.3)">
+    <text x="0" y="-4" text-anchor="middle" class="font-sans rpc-label" fill="#1D4ED8">ServerTryActivateAbility (Key 451)</text>
+  </g>
 
-  <!-- Reject -->
-  <line x1="980" y1="270" x2="428" y2="270" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arr-r)"/>
-  <text x="700" y="258" text-anchor="middle" class="body" fill="#b91c1c">ClientActivateAbilityFailed（Key 451）</text>
+  <!-- Step 2: Server Reject -->
+  <rect x="660" y="140" width="236" height="46" rx="7" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.3"/>
+  <text x="778" y="159" text-anchor="middle" class="font-sans card-title" fill="#B91C1C">权威校验未通过 → 拒绝激活</text>
+  <text x="778" y="177" text-anchor="middle" class="font-sans card-muted">如拔枪状态还差几毫秒未结束</text>
 
-  <rect x="282" y="290" width="276" height="66" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
-  <text x="420" y="316" text-anchor="middle" class="mono">EndAbility（Mode == Rejected）</text>
-  <text x="420" y="340" text-anchor="middle" class="small">停预测动画 · 先调 Super 清掉 Tag</text>
+  <!-- RPC 2: Server -> Client (660,178) -> (424,206) -->
+  <line x1="660" y1="178" x2="428" y2="206" stroke="#DC2626" stroke-width="2" marker-end="url(#rpc-red)"/>
+  <g transform="translate(542, 188) rotate(-6.8)">
+    <text x="0" y="-4" text-anchor="middle" class="font-sans rpc-label" fill="#B91C1C">ClientActivateAbilityFailed (Key 451)</text>
+  </g>
 
-  <!-- Backoff -->
-  <line x1="131" y1="226" x2="131" y2="380" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr-gray)"/>
-  <rect x="36" y="388" width="190" height="44" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
-  <text x="131" y="415" text-anchor="middle" class="mono" fill="#b45309">WaitingConditions</text>
+  <!-- Step 3: Client EndAbility (Rejected) -->
+  <rect x="188" y="198" width="236" height="62" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="306" y="218" text-anchor="middle" class="font-sans card-title">EndAbility（Mode == Rejected）</text>
+  <text x="306" y="236" text-anchor="middle" class="font-sans card-body">停止预测动画，先调 Super 清理</text>
+  <text x="306" y="252" text-anchor="middle" class="font-sans card-muted">激活状态与换弹状态 Tag 后再安排重试</text>
 
-  <rect x="282" y="382" width="276" height="56" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
-  <text x="420" y="406" text-anchor="middle" class="body" fill="#b45309">清除 Pending · 退避 0.15 s</text>
-  <text x="420" y="427" text-anchor="middle" class="small">最多自动重试 3 次（0.15s / 0.3s）</text>
+  <!-- Step 4: Backoff Wait -->
+  <rect x="22" y="286" width="138" height="34" rx="7" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.3"/>
+  <text x="91" y="307" text-anchor="middle" class="font-sans state-pill" fill="#B45309">WaitingConditions</text>
 
-  <!-- Attempt 2 -->
-  <line x1="131" y1="432" x2="131" y2="498" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr-gray)"/>
-  <line x1="420" y1="482" x2="972" y2="482" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-b)"/>
-  <text x="700" y="470" text-anchor="middle" class="body" fill="#1d4ed8">Attempt 2 · ServerTryActivateAbility（Key 452）</text>
+  <rect x="188" y="278" width="236" height="50" rx="7" fill="#FFFBEB" stroke="#FBBF24" stroke-width="1.3"/>
+  <text x="306" y="298" text-anchor="middle" class="font-sans card-title" fill="#B45309">清理待确认记录 · 退避等待 0.15s</text>
+  <text x="306" y="317" text-anchor="middle" class="font-sans card-body">每次切枪最多尝试 3 次（间隔 0.15s / 0.3s）</text>
 
-  <rect x="36" y="506" width="190" height="44" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
-  <text x="131" y="533" text-anchor="middle" class="mono" fill="#1d4ed8">AwaitingServer</text>
+  <!-- ========================================================= -->
+  <!-- Step 5: Attempt 2 (Confirmed)                             -->
+  <!-- ========================================================= -->
+  <rect x="22" y="356" width="138" height="34" rx="7" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3"/>
+  <text x="91" y="377" text-anchor="middle" class="font-sans state-pill" fill="#1D4ED8">AwaitingServer</text>
 
-  <rect x="282" y="506" width="276" height="44" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
-  <text x="420" y="533" text-anchor="middle" class="body">新 PredictionKey 重新预测播放</text>
+  <rect x="188" y="348" width="236" height="48" rx="7" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.3"/>
+  <text x="306" y="368" text-anchor="middle" class="font-sans card-title" fill="#1D4ED8">Attempt 2：新 PredictionKey 452</text>
+  <text x="306" y="386" text-anchor="middle" class="font-sans card-body">重新发起预测激活并播放换弹动画</text>
 
-  <rect x="875" y="520" width="210" height="38" rx="6" fill="#f0fdf4" stroke="#4ade80"/>
-  <text x="980" y="544" text-anchor="middle" class="body" fill="#15803d">批准激活 · 启动阶段 Timer</text>
+  <!-- RPC 3: Client -> Server (424,368) -> (660,394) -->
+  <line x1="424" y1="368" x2="656" y2="394" stroke="#2563EB" stroke-width="2" marker-end="url(#rpc-blue)"/>
+  <g transform="translate(542, 376) rotate(6.3)">
+    <text x="0" y="-4" text-anchor="middle" class="font-sans rpc-label" fill="#1D4ED8">ServerTryActivateAbility (Key 452)</text>
+  </g>
 
-  <!-- Confirm -->
-  <line x1="980" y1="594" x2="428" y2="594" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arr-g)"/>
-  <text x="700" y="582" text-anchor="middle" class="body" fill="#15803d">ConfirmActivateSucceed（Key 452）</text>
+  <!-- Step 6: Server Confirm -->
+  <rect x="660" y="382" width="236" height="46" rx="7" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.4"/>
+  <text x="778" y="401" text-anchor="middle" class="font-sans card-title" fill="#047857">批准激活 · 启动阶段 Timer</text>
+  <text x="778" y="419" text-anchor="middle" class="font-sans card-body">服务端开始推进剩余换弹阶段</text>
 
-  <!-- Finished -->
-  <line x1="131" y1="550" x2="131" y2="626" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr-gray)"/>
-  <rect x="36" y="634" width="190" height="44" rx="8" fill="#f0fdf4" stroke="#4ade80"/>
-  <text x="131" y="661" text-anchor="middle" class="mono" fill="#15803d">Finished</text>
+  <!-- RPC 4: Server -> Client (660,422) -> (424,450) -->
+  <line x1="660" y1="422" x2="428" y2="450" stroke="#059669" stroke-width="2" marker-end="url(#rpc-green)"/>
+  <g transform="translate(542, 432) rotate(-6.8)">
+    <text x="0" y="-4" text-anchor="middle" class="font-sans rpc-label" fill="#047857">ConfirmActivateSucceed (Key 452)</text>
+  </g>
 
-  <rect x="282" y="630" width="276" height="54" rx="8" fill="#f0fdf4" stroke="#4ade80"/>
-  <text x="420" y="653" text-anchor="middle" class="body" fill="#15803d">自动续换会话结束</text>
-  <text x="420" y="674" text-anchor="middle" class="small">ReloadAbility 正常继续执行到结束</text>
+  <!-- Step 7: Finished -->
+  <rect x="22" y="476" width="138" height="34" rx="7" fill="#ECFDF5" stroke="#34D399" stroke-width="1.4"/>
+  <text x="91" y="497" text-anchor="middle" class="font-sans state-pill" fill="#047857">Finished</text>
 
-  <rect x="842" y="630" width="276" height="54" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
-  <text x="980" y="653" text-anchor="middle" class="body">按时间表推进阶段提交</text>
-  <text x="980" y="674" text-anchor="middle" class="small">InsertingMag → Chambering → Ready</text>
+  <rect x="188" y="466" width="236" height="54" rx="7" fill="#ECFDF5" stroke="#34D399" stroke-width="1.4"/>
+  <text x="306" y="487" text-anchor="middle" class="font-sans card-title" fill="#047857">本次自动触发结束</text>
+  <text x="306" y="506" text-anchor="middle" class="font-sans card-body">换弹 Ability 正常执行到底，不再重复触发</text>
+
+  <rect x="660" y="466" width="236" height="54" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="778" y="487" text-anchor="middle" class="font-sans card-title">按配置时长推进各阶段结算</text>
+  <text x="778" y="506" text-anchor="middle" class="font-sans card-muted">InsertingMag → Chambering → Ready</text>
 </svg>
